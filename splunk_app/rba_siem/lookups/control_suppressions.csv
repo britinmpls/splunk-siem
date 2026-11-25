@@ -1,0 +1,13 @@
+process_or_source_pattern,control_name,trust_credit_score,suppression_multiplier
+*\MsMpEng.exe,Microsoft Defender Antivirus Core Engine,45,0.25
+*\MpCmdRun.exe,Microsoft Defender Signature Update Utility,40,0.30
+*\TrustedInstaller.exe,Windows Servicing Stack Trusted Installer,40,0.25
+*\TiWorker.exe,Windows Modules Installer Worker,38,0.30
+*\wuauclt.exe,Windows Update AutoUpdate Client,35,0.35
+*\UsoClient.exe,Update Session Orchestrator Client,35,0.35
+*\splunkd.exe,Splunk Universal Forwarder Daemon,42,0.25
+*\QualysAgent.exe,Qualys Vulnerability Scanner Agent,35,0.35
+*\ccmexec.exe,Microsoft Endpoint Configuration Manager Agent,32,0.40
+*\GoogleUpdate.exe,Google Chrome Enterprise Updater,30,0.40
+aws-internal*,AWS Internal Management Service,30,0.40
+*,Standard Unverified Process or Source,0,1.0

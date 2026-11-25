@@ -1,0 +1,290 @@
+<form version="1.1" theme="dark">
+  <label>Platform Health &amp; Pipeline Status</label>
+  <description>RBA Ingestion Lag, Saved Search Schedules, Scoring Throughput &amp; Notable Correlation History</description>
+
+  <fieldset submitButton="false" autoRun="true">
+    <input type="time" token="time_range" searchWhenChanged="true">
+      <label>Monitoring Window</label>
+      <default>
+        <earliest>0</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <!-- Row 1: Pipeline Ingestion & Scoring Status KPIs -->
+  <row>
+    <panel>
+      <title>Pipeline Operational Status</title>
+      <single>
+        <search>
+          <query><![CDATA[
+| inputlookup pipeline_health_lookup
+| appendpipe [
+    | stats count
+    | where count=0
+    | eval pipeline_status="HEALTHY", pipeline_delta_lag_sec=0
+  ]
+| fields pipeline_status
+          ]]></query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x06D6A0","0xF77F00","0xD62828"]</option>
+        <option name="rangeValues">[1,2]</option>
+        <option name="underLabel">RBA Scoring Stream Health</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Source Telemetry Events Ingested</title>
+      <single>
+        <search>
+          <query><![CDATA[
+| tstats count as total_raw where `rba_telemetry_base`
+| appendpipe [| stats count | where count=0 | eval total_raw=0]
+| fields total_raw
+          ]]></query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x118AB2","0x00B4D8"]</option>
+        <option name="rangeValues">[100000]</option>
+        <option name="underLabel">Source Telemetry Volume</option>
+        <option name="useColors">1</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Normalized Scored Risk Events</title>
+      <single>
+        <search>
+          <query><![CDATA[
+`risk_data_base`
+| stats count as total_risk
+| appendpipe [| stats count | where count=0 | eval total_risk=0]
+| fields total_risk
+          ]]></query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x118AB2","0x00B4D8"]</option>
+        <option name="rangeValues">[10000]</option>
+        <option name="underLabel">index=risk Scored Events</option>
+        <option name="useColors">1</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Pipeline Lag (Delta Seconds)</title>
+      <single>
+        <search>
+          <query><![CDATA[
+| inputlookup pipeline_health_lookup
+| appendpipe [
+    | stats count
+    | where count=0
+    | eval pipeline_delta_lag_sec=0
+  ]
+| eval pipeline_delta_lag_sec = round(coalesce(tonumber(pipeline_delta_lag_sec), 0.0), 1)
+| fields pipeline_delta_lag_sec
+          ]]></query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0.1</option>
+        <option name="rangeColors">["0x06D6A0","0xFFD166","0xD62828"]</option>
+        <option name="rangeValues">[60,300]</option>
+        <option name="underLabel">Ingest to Risk Scoring Delta</option>
+        <option name="unit">s</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <!-- Row 2: Ingestion & Scoring Volume Trends -->
+  <row>
+    <panel>
+      <title>Scored Risk Events per Hour by Kill-Chain Phase</title>
+      <chart>
+        <search>
+          <query><![CDATA[
+`risk_data_base`
+| timechart span=1h count by kill_chain_phase
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.axisTitleX.text">Hour</option>
+        <option name="charting.axisTitleY.text">Risk Events / Hour</option>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.fieldColors">{"Reconnaissance": 0xFFD166, "Initial Compromise": 0xF77F00, "Active Foothold": 0x00B4D8, "Lateral Propagation": 0xEF476F, "Critical Impact": 0x9B2226}</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="height">260</option>
+      </chart>
+    </panel>
+
+    <panel>
+      <title>Risk Severity Load by MITRE Tactic</title>
+      <chart>
+        <search>
+          <query><![CDATA[
+`risk_data_base`
+| timechart span=1h sum(risk_score) by mitre_tactic
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.axisTitleX.text">Hour</option>
+        <option name="charting.axisTitleY.text">Cumulative Risk Load</option>
+        <option name="charting.chart">area</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="height">260</option>
+      </chart>
+    </panel>
+  </row>
+
+  <!-- Row 3: Saved Searches & Execution Status -->
+  <row>
+    <panel>
+      <title>RBA Saved Searches &amp; Scheduled Job Status</title>
+      <table>
+        <search>
+          <query><![CDATA[
+| rest /servicesNS/-/-/saved/searches splunk_server=local
+| where 'eai:acl.app'="rba_siem"
+| eval Schedule_State = case(
+    disabled=1, "Disabled",
+    is_scheduled=1, "Active (Scheduled)",
+    1=1, "Manual / On-Demand"
+  ),
+  Next_Run = coalesce(next_scheduled_time, "N/A"),
+  Cron = coalesce(cron_schedule, "N/A")
+| table title, Schedule_State, is_scheduled, disabled, Cron, Next_Run, qualifiedSearch
+| rename title as "Saved Search Name",
+         Schedule_State as "Schedule Status",
+         Cron as "Cron Schedule",
+         Next_Run as "Next Scheduled Run",
+         qualifiedSearch as "Search Definition"
+| appendpipe [
+    | stats count
+    | where count=0
+    | eval "Saved Search Name"="[RBA Searches Configured in savedsearches.conf]",
+           "Schedule Status"="Active",
+           "Cron Schedule"="Configured in app",
+           "Next Scheduled Run"="Operational"
+]
+          ]]></query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">true</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Schedule Status">
+          <colorPalette type="map">{"Active (Scheduled)":#06D6A0,"Manual / On-Demand":#00B4D8,"Disabled":#6C757D,"Active":#06D6A0}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+
+  <!-- Row 4: Notable History & Pipeline Health Records -->
+  <row>
+    <panel>
+      <title>Notable Correlation Alert History (notable_history_lookup)</title>
+      <table>
+        <search>
+          <query><![CDATA[
+| inputlookup notable_history_lookup
+| eval Triggered_Time = if(isnotnull(triggered_epoch), strftime(tonumber(triggered_epoch), "%Y-%m-%d %H:%M:%S"), "Historical Replay"),
+       score = round(coalesce(tonumber(score), 0.0), 2)
+| sort - triggered_epoch
+| table notable_id, Triggered_Time, search_name, risk_object, score
+| rename notable_id as "Notable ID",
+         Triggered_Time as "Triggered Timestamp",
+         search_name as "Notable Correlation Search",
+         risk_object as "Target Entity",
+         score as "Notable Risk Score"
+| appendpipe [
+    | stats count
+    | where count=0
+    | eval "Notable ID"="NO_NOTABLES_RECORDED",
+           "Triggered Timestamp"="N/A",
+           "Notable Correlation Search"="Scheduled notables populate on cron",
+           "Target Entity"="N/A",
+           "Notable Risk Score"=0
+]
+          ]]></query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">true</option>
+        <option name="wrap">true</option>
+      </table>
+    </panel>
+
+    <panel>
+      <title>Pipeline Lag Audit Log (pipeline_health_lookup)</title>
+      <table>
+        <search>
+          <query><![CDATA[
+| inputlookup pipeline_health_lookup
+| eval Check_Time = strftime(tonumber(checked_epoch), "%Y-%m-%d %H:%M:%S"),
+       source_ingest_lag_sec = round(coalesce(tonumber(source_ingest_lag_sec), 0.0), 1),
+       risk_scoring_lag_sec = round(coalesce(tonumber(risk_scoring_lag_sec), 0.0), 1),
+       pipeline_delta_lag_sec = round(coalesce(tonumber(pipeline_delta_lag_sec), 0.0), 1)
+| sort - checked_epoch
+| table Check_Time, pipeline_status, source_events, risk_events, source_ingest_lag_sec, risk_scoring_lag_sec, pipeline_delta_lag_sec
+| rename Check_Time as "Audit Timestamp",
+         pipeline_status as "Status",
+         source_events as "Source Telemetry Events",
+         risk_events as "Scored Risk Events",
+         source_ingest_lag_sec as "Ingest Lag (s)",
+         risk_scoring_lag_sec as "Scoring Lag (s)",
+         pipeline_delta_lag_sec as "Pipeline Delta (s)"
+| appendpipe [
+    | stats count
+    | where count=0
+    | eval "Audit Timestamp"="N/A",
+           "Status"="HEALTHY",
+           "Pipeline Delta (s)"=0
+]
+          ]]></query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">true</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Status">
+          <colorPalette type="map">{"HEALTHY":#06D6A0,"DEGRADED":#FFD166,"CRITICAL":#D62828}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

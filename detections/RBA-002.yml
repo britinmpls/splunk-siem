@@ -1,0 +1,27 @@
+name: "RBA - RBA-002 Command and Scripting Interpreter: Windows Command Shell"
+id: RBA-002
+version: 1
+status: production
+type: TTP
+description: "Suspicious command shell or scripting interpreter execution on endpoint"
+mitre_attack_technique:
+  - T1059.003
+  - T1059
+data_source:
+  - "Sysmon EventID 1"
+  - "Windows Security 4688"
+search: "`rba_telemetry_base` | `normalize_telemetry` | where `cond_rba_002` | `resolve_entity` | `calculate_rba_score(\"RBA-002\")` | fields - _raw | collect index=risk marker=\"source_app=rba_siem,rule=RBA-002\""
+risk_score:
+  mitre_tactic: Execution
+  kill_chain_phase: "Active Foothold"
+  signal_type: Indicator
+  base_severity: 20
+  impact_weight: 0.25
+  decay_halflife_hrs: 12
+ground_truth_cohorts:
+  - T1059
+  - T1059.003
+tests:
+  - name: "Windows Command Shell suspicious flags and interpreter execution"
+    attack_data_cohort: T1059.003
+    expected_fire: true

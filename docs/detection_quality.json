@@ -1,0 +1,468 @@
+{
+  "generated_at_utc": "2026-11-25T22:19:35Z",
+  "summary": {
+    "total_rules_evaluated": 16,
+    "ttp_rules_with_ground_truth": 12,
+    "total_telemetry_datasets": 12,
+    "total_mitre_technique_datasets": 12,
+    "datasets_with_risk_events": 11,
+    "overall_dataset_coverage": 0.9167,
+    "mitre_technique_coverage": 0.9167,
+    "ttp_macro_precision": 0.9167,
+    "ttp_macro_recall": 0.9167,
+    "ttp_macro_f1": 0.9167
+  },
+  "rules": [
+    {
+      "rule_id": "RBA-001",
+      "name": "RBA - RBA-001 Exploit Public-Facing Application",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1190"
+      ],
+      "ground_truth_patterns": [
+        "T1190"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 15,
+      "tp_dataset_events": 15,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1190"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-002",
+      "name": "RBA - RBA-002 Command and Scripting Interpreter: Windows Command Shell",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1059.003",
+        "T1059"
+      ],
+      "ground_truth_patterns": [
+        "T1059",
+        "T1059.003"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 1,
+      "tp_dataset_events": 1,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1059.003"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-003",
+      "name": "RBA - RBA-003 OS Credential Dumping",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1003",
+        "T1003.001"
+      ],
+      "ground_truth_patterns": [
+        "T1003*"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 11,
+      "tp_dataset_events": 11,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1003"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-004",
+      "name": "RBA - RBA-004 Sudo and Sudo Caching Abuse",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1548.003",
+        "T1548"
+      ],
+      "ground_truth_patterns": [
+        "T1548*"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 10,
+      "tp_dataset_events": 10,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1548.003"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-005",
+      "name": "RBA - RBA-005 Disable Cloud Security Controls",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1562.007",
+        "T1562.008"
+      ],
+      "ground_truth_patterns": [
+        "T1562*"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 22,
+      "tp_dataset_events": 22,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1562.007"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-006",
+      "name": "RBA - RBA-006 Modify Registry",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1112"
+      ],
+      "ground_truth_patterns": [
+        "T1112"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 7,
+      "tp_dataset_events": 7,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1112"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-007",
+      "name": "RBA - RBA-007 Brute Force",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1110",
+        "T1621"
+      ],
+      "ground_truth_patterns": [
+        "T1110*",
+        "T1621"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 743,
+      "tp_dataset_events": 743,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1110"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-008",
+      "name": "RBA - RBA-008 Account Manipulation",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1098",
+        "T1136",
+        "T1136.003"
+      ],
+      "ground_truth_patterns": [
+        "T1098*",
+        "T1136*"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 43,
+      "tp_dataset_events": 43,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1098"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-009",
+      "name": "RBA - RBA-009 Distributed Component Object Model Lateral Movement",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1021.003"
+      ],
+      "ground_truth_patterns": [
+        "T1021.003"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 21,
+      "tp_dataset_events": 21,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1021.003"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-010",
+      "name": "RBA - RBA-010 Windows Remote Management Lateral Movement",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1021.006"
+      ],
+      "ground_truth_patterns": [
+        "T1021.006"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 218,
+      "tp_dataset_events": 218,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1021.006"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-011",
+      "name": "RBA - RBA-011 Cloud Infrastructure Discovery",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1580",
+        "T1526",
+        "T1530"
+      ],
+      "ground_truth_patterns": [
+        "T1580",
+        "T1526",
+        "T1530"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 3900,
+      "tp_dataset_events": 3900,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_dataset_list": [
+        "T1580"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-012",
+      "name": "RBA - RBA-012 Data Encrypted for Impact",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1486",
+        "T1490"
+      ],
+      "ground_truth_patterns": [
+        "T1486",
+        "T1490"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 0,
+      "tp_dataset_events": 0,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 0,
+      "distinct_datasets_triggered": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "matched_dataset_list": [],
+      "missed_dataset_list": [
+        "T1486"
+      ],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-A01",
+      "name": "RBA - RBA-A01 Entity Event Volume Anomaly",
+      "type": "Anomaly",
+      "mitre_attack_technique": [
+        "T1499"
+      ],
+      "ground_truth_patterns": [
+        "*"
+      ],
+      "is_behavioral_broad": true,
+      "total_risk_events": 0,
+      "tp_dataset_events": 0,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 12,
+      "matched_target_datasets": 0,
+      "distinct_datasets_triggered": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "matched_dataset_list": [],
+      "missed_dataset_list": [
+        "T1003",
+        "T1021.003",
+        "T1021.006",
+        "T1059.003",
+        "T1098",
+        "T1110",
+        "T1112",
+        "T1190",
+        "T1486",
+        "T1548.003",
+        "T1562.007",
+        "T1580"
+      ],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-A02",
+      "name": "RBA - RBA-A02 Rare Process Execution on Host",
+      "type": "Anomaly",
+      "mitre_attack_technique": [
+        "T1204.002"
+      ],
+      "ground_truth_patterns": [
+        "*"
+      ],
+      "is_behavioral_broad": true,
+      "total_risk_events": 0,
+      "tp_dataset_events": 0,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 12,
+      "matched_target_datasets": 0,
+      "distinct_datasets_triggered": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "matched_dataset_list": [],
+      "missed_dataset_list": [
+        "T1003",
+        "T1021.003",
+        "T1021.006",
+        "T1059.003",
+        "T1098",
+        "T1110",
+        "T1112",
+        "T1190",
+        "T1486",
+        "T1548.003",
+        "T1562.007",
+        "T1580"
+      ],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-A03",
+      "name": "RBA - RBA-A03 Rare Network Source for User",
+      "type": "Anomaly",
+      "mitre_attack_technique": [
+        "T1078"
+      ],
+      "ground_truth_patterns": [
+        "T1078*"
+      ],
+      "is_behavioral_broad": true,
+      "total_risk_events": 0,
+      "tp_dataset_events": 0,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 0,
+      "matched_target_datasets": 0,
+      "distinct_datasets_triggered": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "matched_dataset_list": [],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    },
+    {
+      "rule_id": "RBA-A04",
+      "name": "RBA - RBA-A04 Off-Hours User Activity Anomaly",
+      "type": "Anomaly",
+      "mitre_attack_technique": [
+        "T1078.004"
+      ],
+      "ground_truth_patterns": [
+        "T1078*"
+      ],
+      "is_behavioral_broad": true,
+      "total_risk_events": 0,
+      "tp_dataset_events": 0,
+      "off_dataset_events": 0,
+      "target_datasets_in_data": 0,
+      "matched_target_datasets": 0,
+      "distinct_datasets_triggered": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "matched_dataset_list": [],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": []
+    }
+  ],
+  "top_cross_dataset_triggers": []
+}

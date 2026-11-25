@@ -1,0 +1,14 @@
+entity_pattern,entity_type,criticality_tier,asset_category,criticality_multiplier
+*dc*,host,Tier-0 (Critical),Domain Controller,2.2
+*adfs*,host,Tier-0 (Critical),Federation Server,2.1
+*krbtgt*,user,Tier-0 (Critical),Kerberos Key Distribution,2.2
+*root*,user,Tier-0 (Critical),Privileged Root Account,2.0
+*iam*,cloud_account,Tier-0 (Critical),Cloud Identity Management,1.95
+*admin*,user,Tier-1 (High),Privileged Admin Account,1.85
+*sql*,host,Tier-1 (High),Database Server,1.8
+*db*,host,Tier-1 (High),Database Server,1.75
+*aws*,cloud_account,Tier-1 (High),Cloud Control Plane,1.65
+*prod*,host,Tier-1 (High),Production Application Host,1.6
+*srv*,host,Tier-2 (Medium),Enterprise Server,1.35
+*win*,host,Tier-3 (Standard),Standard Workstation,1.15
+*,default,Tier-3 (Baseline),Standard Enterprise Asset,1.0

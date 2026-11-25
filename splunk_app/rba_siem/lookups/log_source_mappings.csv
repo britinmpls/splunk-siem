@@ -1,0 +1,15 @@
+sourcetype_pattern,vendor_product,entity_field_preference,event_category,enabled,notes
+XmlWinEventLog*,Microsoft Windows Event Log,host,Endpoint,true,Windows Security System and Application XML event logs
+WinEventLog*,Microsoft Windows Event Log,host,Endpoint,true,Classic Windows Security and System event logs
+sysmon*,Microsoft Sysmon,host,Endpoint,true,Advanced system monitoring process execution and network connections
+aws:cloudtrail*,Amazon Web Services CloudTrail,user,Cloud,true,AWS API and administrative management activity
+azure:*,Microsoft Entra ID / Azure Monitor,user,Cloud,true,Azure audit sign-in and security management activity
+o365:*,Microsoft 365 Management Activity,user,SaaS,true,M365 audit Exchange SharePoint and OneDrive operations
+okta:*,Okta Identity Cloud,user,Identity,true,Single sign-on authentication and directory audit events
+auditd*,Linux Audit Daemon,host,Endpoint,true,Linux kernel process execution system call and file monitoring
+linux_secure*,Linux Syslog / Secure,host,Endpoint,true,Linux PAM SSH authentication and privilege elevation logs
+zeek:*,Zeek Network Security Monitor,host,Network,true,Connection HTTP DNS and TLS network protocol metadata
+suricata*,Suricata Network IDS,host,Network,true,Network intrusion detection alerts and protocol logs
+cisco:*,Cisco Network / Security,host,Network,true,Firewall ASA and VPN gateway authentication connections
+pan:*,Palo Alto Networks Next-Gen Firewall,host,Network,true,Firewall traffic threat and GlobalProtect VPN telemetry
+*,Generic Log Source,host,General,true,Default fallback mapping for enterprise log ingestion

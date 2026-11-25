@@ -1,0 +1,26 @@
+name: "RBA - RBA-A03 Rare Network Source for User"
+id: RBA-A03
+version: 1
+status: production
+type: Anomaly
+description: "User account activity originating from a new or statistically rare network source"
+mitre_attack_technique:
+  - T1078
+data_source:
+  - "Windows Security 4624"
+  - "AWS CloudTrail"
+  - "Azure AD SignInLogs"
+search: "`baseline_incremental_base` | `baseline_score_rba_a03` | fields - _raw | collect index=risk marker=\"source_app=rba_siem,rule=RBA-A03\""
+risk_score:
+  mitre_tactic: "Behavioral Anomaly"
+  kill_chain_phase: "Reconnaissance"
+  signal_type: Indicator
+  base_severity: 20
+  impact_weight: 0.3
+  decay_halflife_hrs: 18
+ground_truth_cohorts:
+  - "T1078*"
+tests:
+  - name: "User activity originating from previously unseen network source"
+    attack_data_cohort: T1078
+    expected_fire: true

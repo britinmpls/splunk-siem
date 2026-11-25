@@ -1,0 +1,346 @@
+<form version="1.1" theme="dark">
+  <label>SOC Command Center</label>
+  <description>Risk-Based Alerting (RBA) Command Center — Signal Fidelity Co-Occurrence, Multi-Stage Kill-Chain Escalation &amp; Lateral Propagation Surveillance</description>
+
+  <fieldset submitButton="false" autoRun="true">
+    <input type="dropdown" token="telemetry_mode" searchWhenChanged="true">
+      <label>Telemetry Mode</label>
+      <choice value="`risk_data_base`">Populated RBA Risk Index (index=risk, Deduplicated)</choice>
+      <choice value="`evaluate_all_rba_detections`">Live Evaluation Across Source Data</choice>
+      <default>`risk_data_base`</default>
+      <initialValue>`risk_data_base`</initialValue>
+    </input>
+    <input type="time" token="time_range" searchWhenChanged="true">
+      <label>Analysis Window</label>
+      <default>
+        <earliest>0</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+    <input type="dropdown" token="tactic_filter" searchWhenChanged="true">
+      <label>MITRE ATT&amp;CK Tactic</label>
+      <choice value="*">All MITRE Tactics</choice>
+      <default>*</default>
+      <initialValue>*</initialValue>
+      <fieldForLabel>mitre_tactic</fieldForLabel>
+      <fieldForValue>mitre_tactic</fieldForValue>
+      <search>
+        <query><![CDATA[
+| inputlookup detection_severity_lookup
+| where isnotnull(mitre_tactic) AND mitre_tactic!="" AND rule_id!="DEFAULT"
+| stats count by mitre_tactic
+| sort mitre_tactic
+        ]]></query>
+      </search>
+    </input>
+  </fieldset>
+
+  <!-- Transforming base search aggregating entity x rule episodes -->
+  <search id="scc_entity_rule_base">
+    <query><![CDATA[
+$telemetry_mode$
+| lookup detection_severity_lookup rule_id OUTPUTNEW rule_title, mitre_tactic, kill_chain_phase, signal_type, base_severity, impact_weight, decay_halflife_hrs
+| eval mitre_tactic = coalesce(mitre_tactic, "General"),
+       kill_chain_phase = coalesce(kill_chain_phase, "Initial Compromise"),
+       risk_object = coalesce(risk_object, host, "unknown_entity"),
+       risk_score = coalesce(tonumber(risk_score), tonumber(base_severity), 15.0),
+       base_severity = coalesce(tonumber(base_severity), 15.0),
+       impact_score = coalesce(tonumber(impact_score), tonumber(impact_weight) * 20.0, 0.0),
+       trust_score = coalesce(tonumber(trust_score), 0.0),
+       signal_fidelity_score = coalesce(tonumber(signal_fidelity_score), 0.5),
+       decay_halflife_hrs = coalesce(tonumber(decay_halflife_hrs), 24.0)
+| search mitre_tactic="$tactic_filter$"
+| where decay_halflife_hrs > 0
+| eventstats max(_time) as max_dataset_time
+| eval decay_factor = pow(2, 0 - (max_dataset_time - _time) / (decay_halflife_hrs * 3600)),
+       decayed_event_risk = risk_score * decay_factor
+| stats count as raw_hits,
+        avg(decayed_event_risk) as avg_decayed_risk,
+        max(decayed_event_risk) as peak_decayed_risk,
+        avg(base_severity) as avg_base_severity,
+        max(impact_score) as max_impact_score,
+        max(trust_score) as max_trust_score,
+        max(signal_fidelity_score) as max_fidelity_score,
+        values(mitre_tactic) as mitre_tactics,
+        values(kill_chain_phase) as kill_chain_phases,
+        values(mitre_technique_id) as mitre_ids
+        by risk_object, rule_id
+| eval dampened_risk = round(avg_decayed_risk * ln(1 + raw_hits), 2)
+    ]]></query>
+    <earliest>$time_range.earliest$</earliest>
+    <latest>$time_range.latest$</latest>
+  </search>
+
+  <!-- Row 1: Executive KPI Single Values -->
+  <row>
+    <panel>
+      <title>Total Raw Telemetry Events</title>
+      <single>
+        <search>
+          <query><![CDATA[
+| tstats count as raw_telemetry where `rba_telemetry_base`
+| appendpipe [| stats count | where count=0 | eval raw_telemetry=0]
+| fields raw_telemetry
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x118AB2","0x00B4D8","0x4CC9F0"]</option>
+        <option name="rangeValues">[1000,100000]</option>
+        <option name="underLabel">Ingested Source Telemetry</option>
+        <option name="useColors">1</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Correlated Risk Signals</title>
+      <single>
+        <search base="scc_entity_rule_base">
+          <query><![CDATA[
+| stats count as correlated_signals
+| appendpipe [| stats count | where count=0 | eval correlated_signals=0]
+| fields correlated_signals
+          ]]></query>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x06D6A0","0xFFD166","0xF77F00","0xEF476F"]</option>
+        <option name="rangeValues">[15,50,150]</option>
+        <option name="underLabel">Aggregated Entity Rule Findings</option>
+        <option name="useColors">1</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Alert Volume Compression Ratio</title>
+      <single>
+        <search base="scc_entity_rule_base">
+          <query><![CDATA[
+| stats count as correlated_signals, sum(raw_hits) as raw_rule_hits
+| eval compression_pct = if(raw_rule_hits > 0, round((1 - (correlated_signals / raw_rule_hits)) * 100, 2), 0)
+| appendpipe [| stats count | where count=0 | eval compression_pct=0]
+| fields compression_pct
+          ]]></query>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0.00</option>
+        <option name="rangeColors">["0xEF476F","0xFFD166","0x06D6A0"]</option>
+        <option name="rangeValues">[50,85]</option>
+        <option name="underLabel">RBA Frequency Dampening Compression</option>
+        <option name="unit">%</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>High-Priority Escalated Entities</title>
+      <single>
+        <search base="scc_entity_rule_base">
+          <query><![CDATA[
+| stats sum(dampened_risk) as base_entity_risk,
+        dc(mitre_tactics) as dc_tactics,
+        values(kill_chain_phases) as phases
+        by risk_object
+| eval tactic_amp = if(dc_tactics >= 2, 1 + 0.35 * (dc_tactics - 1), 1.0),
+       escalated_score = round(base_entity_risk * tactic_amp, 2)
+| where (dc_tactics >= 3 AND escalated_score >= 60) OR escalated_score >= 120 OR (isnotnull(mvfind(phases, "Critical Impact")) AND escalated_score >= 75)
+| stats count as critical_entities
+| appendpipe [| stats count | where count=0 | eval critical_entities=0]
+| fields critical_entities
+          ]]></query>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="drilldown">all</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x06D6A0","0xFFD166","0xF77F00","0xD62828"]</option>
+        <option name="rangeValues">[0,2,6]</option>
+        <option name="underLabel">Multi-Tactic Escalated Entities</option>
+        <option name="useColors">1</option>
+        <drilldown>
+          <link target="_blank">/app/rba_siem/entity_risk_queue?form.telemetry_mode=$telemetry_mode|u$&amp;form.priority_filter=Critical%20-%20Active%20Breach</link>
+        </drilldown>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Peak Lateral Fan-Out Scope</title>
+      <single>
+        <search>
+          <query><![CDATA[
+$telemetry_mode$
+| lookup detection_severity_lookup rule_id OUTPUTNEW mitre_tactic, kill_chain_phase, mitre_technique_id
+| eval mitre_tactic = coalesce(mitre_tactic, "General"),
+       risk_object = coalesce(risk_object, host, "unknown_entity")
+| search mitre_tactic="$tactic_filter$"
+| where isnotnull(src_entity) AND src_entity!="" AND src_entity!="-" AND lower(src_entity)!="unknown" AND lower(src_entity)!="local" AND (src_entity!=risk_object OR kill_chain_phase="Lateral Propagation" OR rule_id IN ("RBA-009","RBA-010","RBA-007"))
+| stats dc(eval(if(src_entity!=risk_object, risk_object, null()))) as cross_targets,
+        dc(risk_object) as total_targets
+        by src_entity
+| eval lateral_fanout = if(cross_targets > 0, cross_targets, total_targets)
+| stats max(lateral_fanout) as peak_fanout
+| eval peak_fanout = coalesce(peak_fanout, 0)
+| appendpipe [| stats count | where count=0 | eval peak_fanout=0]
+| fields peak_fanout
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0.00</option>
+        <option name="rangeColors">["0x06D6A0","0xFFD166","0xF77F00","0xD62828"]</option>
+        <option name="rangeValues">[1.0,1.5,3.0]</option>
+        <option name="underLabel">Propagation Threshold: Fan-Out &gt;= 1.50</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <!-- Row 2: Attack Timeline & Signal Fidelity Scatter Chart -->
+  <row>
+    <panel>
+      <title>Attack Activity Timeline — Observations by Kill-Chain Phase</title>
+      <chart>
+        <search>
+          <query><![CDATA[
+$telemetry_mode$
+| lookup detection_severity_lookup rule_id OUTPUTNEW mitre_tactic, kill_chain_phase
+| eval mitre_tactic = coalesce(mitre_tactic, "General"),
+       kill_chain_phase = coalesce(kill_chain_phase, "Initial Compromise")
+| search mitre_tactic="$tactic_filter$"
+| timechart bins=50 count by kill_chain_phase
+| fields _time, "Reconnaissance", "Initial Compromise", "Active Foothold", "Lateral Propagation", "Critical Impact"
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.axisTitleX.text">Timeline</option>
+        <option name="charting.axisTitleY.text">Signal Count</option>
+        <option name="charting.chart">area</option>
+        <option name="charting.chart.nullValueMode">zero</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.fieldColors">{"Reconnaissance": 0xFFD166, "Initial Compromise": 0xF77F00, "Active Foothold": 0x00B4D8, "Lateral Propagation": 0xEF476F, "Critical Impact": 0x9B2226}</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="height">340</option>
+      </chart>
+    </panel>
+
+    <panel>
+      <title>Signal Fidelity vs. Impact Severity Bubble Chart (Click to Review Entity)</title>
+      <chart>
+        <search base="scc_entity_rule_base">
+          <query><![CDATA[
+| stats avg(avg_base_severity) as Base_Severity,
+        max(max_impact_score) as Impact_Score,
+        max(max_trust_score) as Trust_Credit,
+        sum(dampened_risk) as Net_Risk_Score,
+        dc(mitre_tactics) as dc_tactics
+        by risk_object
+| eval tactic_amp = if(dc_tactics >= 2, 1 + 0.35 * (dc_tactics - 1), 1.0),
+       Base_Severity = round(Base_Severity, 2),
+       Net_Impact = round(max(0, Impact_Score - (0.5 * Trust_Credit)), 2),
+       Escalated_Risk_Bubble = round(Net_Risk_Score * tactic_amp, 2)
+| sort - Escalated_Risk_Bubble
+| head 35
+| table risk_object, Base_Severity, Net_Impact, Escalated_Risk_Bubble
+          ]]></query>
+        </search>
+        <option name="charting.axisTitleX.text">Mean Base Severity</option>
+        <option name="charting.axisTitleY.text">Net Impact (impact_score - 0.5*trust_credit)</option>
+        <option name="charting.chart">bubble</option>
+        <option name="charting.chart.bubbleMaximumSize">48</option>
+        <option name="charting.chart.bubbleMinimumSize">10</option>
+        <option name="charting.chart.bubbleSizeBy">area</option>
+        <option name="charting.drilldown">all</option>
+        <option name="charting.legend.placement">right</option>
+        <option name="height">340</option>
+        <drilldown>
+          <link target="_blank">/app/rba_siem/entity_risk_queue?form.telemetry_mode=$telemetry_mode|u$&amp;form.entity_filter=$click.name2|u$&amp;selected_entity=$click.name2|u$</link>
+        </drilldown>
+      </chart>
+    </panel>
+  </row>
+
+  <!-- Row 3: Lateral Movement & Fan-Out Surveillance Table -->
+  <row>
+    <panel>
+      <title>Lateral Movement &amp; Fan-Out Propagation Surveillance Table</title>
+      <table>
+        <search>
+          <query><![CDATA[
+$telemetry_mode$
+| lookup detection_severity_lookup rule_id OUTPUTNEW rule_title, mitre_tactic, kill_chain_phase, mitre_technique_id, base_severity
+| eval mitre_tactic = coalesce(mitre_tactic, "General"),
+       risk_object = coalesce(risk_object, host, "unknown_entity"),
+       risk_score = coalesce(tonumber(risk_score), tonumber(base_severity), 15.0),
+       technique_label = coalesce(mitre_technique_id, rule_id) . " (" . rule_id . ")"
+| search mitre_tactic="$tactic_filter$"
+| where isnotnull(src_entity) AND src_entity!="" AND src_entity!="-" AND lower(src_entity)!="unknown" AND lower(src_entity)!="local" AND (src_entity!=risk_object OR kill_chain_phase="Lateral Propagation" OR rule_id IN ("RBA-009","RBA-010","RBA-007","RBA-008","RBA-001"))
+| stats dc(eval(if(src_entity!=risk_object, risk_object, null()))) as cross_host_targets,
+        dc(risk_object) as total_targets,
+        values(risk_object) as downstream_targets,
+        values(mitre_technique_id) as propagation_vectors,
+        values(rule_id) as rba_rules,
+        values(kill_chain_phase) as phases,
+        count as transfer_events,
+        sum(risk_score) as cumulative_propagation_risk
+        by src_entity
+| eval lateral_fanout_score = if(cross_host_targets > 0, cross_host_targets, total_targets),
+       cumulative_propagation_risk = round(cumulative_propagation_risk, 1),
+       downstream_targets = mvjoin(mvindex(downstream_targets, 0, 7), ", "),
+       propagation_vectors = mvjoin(propagation_vectors, ", "),
+       rba_rules = mvjoin(rba_rules, ", "),
+       Propagation_Status = case(
+         lateral_fanout_score >= 3, "HIGH-FANOUT PROPAGATION (Scope >= 3.0)",
+         lateral_fanout_score >= 2, "ACTIVE MULTI-HOST EXPANSION (Scope >= 1.5)",
+         lateral_fanout_score == 1 AND (match(propagation_vectors, "T1021") OR isnotnull(mvfind(phases, "Lateral Propagation"))), "ACTIVE LATERAL VECTOR (Scope = 1.0)",
+         1=1, "LOCALIZED / SPORADIC (Scope <= 1.0)"
+       )
+| sort - lateral_fanout_score, - cumulative_propagation_risk, - transfer_events
+| table src_entity, lateral_fanout_score, Propagation_Status, downstream_targets, propagation_vectors, rba_rules, transfer_events, cumulative_propagation_risk
+| rename src_entity as "Source Entity (src_entity)",
+         lateral_fanout_score as "Lateral Fan-Out Scope",
+         Propagation_Status as "Propagation Status",
+         downstream_targets as "Downstream Target Entities",
+         propagation_vectors as "Propagation Vectors (MITRE)",
+         rba_rules as "Active RBA Rules",
+         transfer_events as "Propagation Events",
+         cumulative_propagation_risk as "Cumulative Risk Score"
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="count">15</option>
+        <option name="dataOverlayMode">none</option>
+        <option name="drilldown">row</option>
+        <option name="percentagesRow">false</option>
+        <option name="rowNumbers">true</option>
+        <option name="totalsRow">false</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Lateral Fan-Out Scope">
+          <colorPalette type="list">[#06D6A0,#FFD166,#F77F00,#D62828]</colorPalette>
+          <scale type="threshold">1.5,2.0,3.0</scale>
+        </format>
+        <format type="color" field="Propagation Status">
+          <colorPalette type="map">{"HIGH-FANOUT PROPAGATION (Scope &gt;= 3.0)":#D62828,"ACTIVE MULTI-HOST EXPANSION (Scope &gt;= 1.5)":#F77F00,"ACTIVE LATERAL VECTOR (Scope = 1.0)":#FFD166,"LOCALIZED / SPORADIC (Scope &lt;= 1.0)":#06D6A0}</colorPalette>
+        </format>
+        <drilldown>
+          <link target="_blank">/app/rba_siem/search?q=`risk_data_base`%20src_entity%3D%22$row.Source Entity (src_entity)|u$%22</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+</form>

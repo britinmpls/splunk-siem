@@ -1,0 +1,2 @@
+risk_object,risk_object_type,peer_group,sample_hours,entity_median_hr,entity_mad_hr,entity_p95_hr,total_events,distinct_procs,known_sources,active_hours_bitmap,dominant_hours_count,updated_epoch
+*,default,Standard Enterprise Asset,0,15.0,5.0,50.0,0,0,NONE,|08|09|10|11|12|13|14|15|16|17|18|,11,1700000000

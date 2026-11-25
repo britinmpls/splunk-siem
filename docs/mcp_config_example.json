@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "rba-triage": {
+      "command": "python",
+      "args": ["-m", "execution.mcp_server"],
+      "cwd": "/path/to/splunk-siem",
+      "env": {
+        "RBA_MCP_ALLOW_DECISIONS": "false"
+      }
+    }
+  }
+}

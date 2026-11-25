@@ -1,0 +1,26 @@
+name: "RBA - RBA-010 Windows Remote Management Lateral Movement"
+id: RBA-010
+version: 1
+status: production
+type: TTP
+description: "Lateral command execution via Windows Remote Management service"
+mitre_attack_technique:
+  - T1021.006
+data_source:
+  - "Sysmon EventID 1"
+  - "Sysmon EventID 3"
+  - "Windows Security 4688"
+search: "`rba_telemetry_base` | `normalize_telemetry` | where `cond_rba_010` | `resolve_entity` | `calculate_rba_score(\"RBA-010\")` | fields - _raw | collect index=risk marker=\"source_app=rba_siem,rule=RBA-010\""
+risk_score:
+  mitre_tactic: "Lateral Movement"
+  kill_chain_phase: "Lateral Propagation"
+  signal_type: Indicator
+  base_severity: 32
+  impact_weight: 0.45
+  decay_halflife_hrs: 24
+ground_truth_cohorts:
+  - T1021.006
+tests:
+  - name: "Remote PowerShell execution across WinRM ports 5985/5986"
+    attack_data_cohort: T1021.006
+    expected_fire: true

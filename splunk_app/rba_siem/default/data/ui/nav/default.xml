@@ -1,0 +1,13 @@
+<nav search_view="search" color="#00B4D8">
+  <view name="soc_command_center" default="true" />
+  <view name="entity_risk_queue" />
+  <view name="risk_event_timeline" />
+  <view name="triage_queue" />
+  <view name="mitre_killchain_matrix" />
+  <view name="detection_quality" />
+  <view name="platform_health" />
+  <collection label="Searches &amp; Notables">
+    <view name="reports" />
+    <view name="search" />
+  </collection>
+</nav>

@@ -1,0 +1,11 @@
+peer_group,criticality_tier,peer_sample_buckets,peer_median_hr,peer_mad_hr,peer_p95_hr,updated_epoch
+Domain Controller,Tier-0 (Critical),24,45.0,12.0,110.0,1700000000
+Federation Server,Tier-0 (Critical),24,35.0,10.0,90.0,1700000000
+Cloud Identity Management,Tier-0 (Critical),24,18.0,6.0,55.0,1700000000
+Database Server,Tier-1 (High),24,30.0,9.0,80.0,1700000000
+Cloud Control Plane,Tier-1 (High),24,40.0,14.0,120.0,1700000000
+Production Application Host,Tier-1 (High),24,32.0,10.0,85.0,1700000000
+Enterprise Server,Tier-2 (Medium),24,25.0,8.0,70.0,1700000000
+Standard Workstation,Tier-3 (Standard),24,20.0,7.0,60.0,1700000000
+Standard Enterprise Asset,Tier-3 (Baseline),24,15.0,5.0,50.0,1700000000
+*,Tier-3 (Baseline),24,15.0,5.0,50.0,1700000000

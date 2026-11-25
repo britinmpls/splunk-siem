@@ -1,0 +1,352 @@
+<form version="1.1" theme="dark">
+  <label>Entity Risk Queue</label>
+  <description>Prioritized Risk-Based Alerting (RBA) Entity Triage Queue — Exponential Temporal Decay, Frequency Dampening &amp; Multi-Tactic Attack Escalation</description>
+
+  <fieldset submitButton="false" autoRun="true">
+    <input type="dropdown" token="telemetry_mode" searchWhenChanged="true">
+      <label>Telemetry Mode</label>
+      <choice value="`risk_data_base`">Populated RBA Risk Index (index=risk, Deduplicated)</choice>
+      <choice value="`evaluate_all_rba_detections`">Live Evaluation Across Source Data</choice>
+      <default>`risk_data_base`</default>
+      <initialValue>`risk_data_base`</initialValue>
+    </input>
+    <input type="time" token="time_range" searchWhenChanged="true">
+      <label>Analysis Window</label>
+      <default>
+        <earliest>0</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+    <input type="dropdown" token="priority_filter" searchWhenChanged="true">
+      <label>Triage Priority Filter</label>
+      <choice value="*">All Triage Tiers</choice>
+      <choice value="Critical - Active Breach">Critical - Active Breach</choice>
+      <choice value="High - Multi-Stage Intrusion">High - Multi-Stage Intrusion</choice>
+      <choice value="Medium - Suspicious Activity">Medium - Suspicious Activity</choice>
+      <choice value="Low - Baseline Telemetry">Low - Baseline Telemetry</choice>
+      <default>*</default>
+      <initialValue>*</initialValue>
+    </input>
+    <input type="text" token="entity_filter" searchWhenChanged="true">
+      <label>Entity Search (risk_object)</label>
+      <default>*</default>
+      <initialValue>*</initialValue>
+    </input>
+  </fieldset>
+
+  <!-- Base search implementing temporal decay, frequency dampening, and multi-tactic escalation -->
+  <search id="entity_triage_base">
+    <query><![CDATA[
+$telemetry_mode$
+| lookup detection_severity_lookup rule_id OUTPUTNEW rule_title, mitre_tactic, kill_chain_phase, signal_type, base_severity, impact_weight, decay_halflife_hrs, mitre_technique_id
+| lookup asset_criticality_lookup entity_pattern AS risk_object OUTPUTNEW asset_category, criticality_tier, criticality_multiplier
+| eval risk_object = coalesce(risk_object, host, "unknown_entity"),
+       risk_object_type = coalesce(risk_object_type, "host"),
+       asset_category = coalesce(asset_category, "Standard Host/Workstation"),
+       criticality_multiplier = coalesce(tonumber(criticality_multiplier), 1.0),
+       mitre_tactic = coalesce(mitre_tactic, "General"),
+       kill_chain_phase = coalesce(kill_chain_phase, "Initial Compromise"),
+       risk_score = coalesce(tonumber(risk_score), tonumber(base_severity), 15.0),
+       decay_halflife_hrs = coalesce(tonumber(decay_halflife_hrs), 24.0),
+       signal_fidelity_score = coalesce(tonumber(signal_fidelity_score), 0.5),
+       rule_label = rule_id . " (" . coalesce(mitre_technique_id, "N/A") . ")"
+| where decay_halflife_hrs > 0
+| eventstats max(_time) as max_dataset_time
+| eval decay_factor = pow(2, 0 - (max_dataset_time - _time) / (decay_halflife_hrs * 3600)),
+       decayed_event_risk = risk_score * decay_factor
+| stats count,
+        avg(decayed_event_risk) as avg_decayed_rule_risk,
+        max(decayed_event_risk) as peak_decayed_rule_risk,
+        first(risk_object_type) as risk_object_type,
+        first(asset_category) as asset_category,
+        max(criticality_multiplier) as criticality_multiplier,
+        values(mitre_tactic) as mitre_tactics,
+        values(kill_chain_phase) as kill_chain_phases,
+        values(rule_label) as active_rule_labels,
+        max(signal_fidelity_score) as max_fidelity
+        by risk_object, rule_id
+| eval rule_dampened_score = avg_decayed_rule_risk * ln(1 + count)
+| stats sum(rule_dampened_score) as dampened_score_sum,
+        sum(count) as raw_signal_count,
+        dc(mitre_tactics) as dc_tactics,
+        values(mitre_tactics) as tactic_list,
+        first(risk_object_type) as risk_object_type,
+        first(asset_category) as asset_category,
+        max(criticality_multiplier) as criticality_multiplier,
+        values(kill_chain_phases) as observed_phases,
+        values(active_rule_labels) as active_rules,
+        max(max_fidelity) as peak_fidelity
+        by risk_object
+| eval tactic_escalation = if(dc_tactics >= 2, 1 + 0.35 * (dc_tactics - 1), 1.0),
+       killchain_risk_score = round(dampened_score_sum * tactic_escalation, 2),
+       p_rec = if(isnotnull(mvfind(observed_phases, "Reconnaissance")), "Reconnaissance", null()),
+       p_ini = if(isnotnull(mvfind(observed_phases, "Initial Compromise")), "Initial Compromise", null()),
+       p_act = if(isnotnull(mvfind(observed_phases, "Active Foothold")), "Active Foothold", null()),
+       p_lat = if(isnotnull(mvfind(observed_phases, "Lateral Propagation")), "Lateral Propagation", null()),
+       p_cri = if(isnotnull(mvfind(observed_phases, "Critical Impact")), "Critical Impact", null()),
+       ordered_phases = mvappend(p_rec, p_ini, p_act, p_lat, p_cri),
+       kill_chain_progression = coalesce(mvjoin(ordered_phases, " -> "), mvjoin(observed_phases, " -> ")),
+       triage_priority = case(
+         (dc_tactics >= 3 AND killchain_risk_score >= 60) OR killchain_risk_score >= 120 OR (isnotnull(mvfind(observed_phases, "Critical Impact")) AND killchain_risk_score >= 75), "Critical - Active Breach",
+         killchain_risk_score >= 65 OR dc_tactics >= 3, "High - Multi-Stage Intrusion",
+         killchain_risk_score >= 30 OR dc_tactics >= 2, "Medium - Suspicious Activity",
+         1=1, "Low - Baseline Telemetry"
+       )
+| search triage_priority="$priority_filter$" risk_object="$entity_filter$"
+    ]]></query>
+    <earliest>$time_range.earliest$</earliest>
+    <latest>$time_range.latest$</latest>
+  </search>
+
+  <!-- Row 1: Priority Summary KPIs -->
+  <row>
+    <panel>
+      <title>Critical — Active Breach</title>
+      <single>
+        <search base="entity_triage_base">
+          <query><![CDATA[
+| where triage_priority="Critical - Active Breach"
+| stats count as c
+| appendpipe [| stats count | where count=0 | eval c=0]
+| fields c
+          ]]></query>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x1D3557","0xD62828"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="underLabel">Immediate Containment Required</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>High — Multi-Stage Intrusion</title>
+      <single>
+        <search base="entity_triage_base">
+          <query><![CDATA[
+| where triage_priority="High - Multi-Stage Intrusion"
+| stats count as c
+| appendpipe [| stats count | where count=0 | eval c=0]
+| fields c
+          ]]></query>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x1D3557","0xF77F00"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="underLabel">Active Attack Escalation</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Medium — Suspicious Activity</title>
+      <single>
+        <search base="entity_triage_base">
+          <query><![CDATA[
+| where triage_priority="Medium - Suspicious Activity"
+| stats count as c
+| appendpipe [| stats count | where count=0 | eval c=0]
+| fields c
+          ]]></query>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x1D3557","0xFFD166"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="underLabel">Investigate Foothold or Allowlist</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Low — Baseline Telemetry</title>
+      <single>
+        <search base="entity_triage_base">
+          <query><![CDATA[
+| where triage_priority="Low - Baseline Telemetry"
+| stats count as c
+| appendpipe [| stats count | where count=0 | eval c=0]
+| fields c
+          ]]></query>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x1D3557","0x06D6A0"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="underLabel">Monitor Temporal Decay Baseline</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <!-- Row 2: Ranked Entity Triage Table -->
+  <row>
+    <panel>
+      <title>Ranked Entity Risk Triage Queue (Click Any Row to Inspect Entity Profile &amp; Evidence Timeline)</title>
+      <table>
+        <search base="entity_triage_base">
+          <query><![CDATA[
+| eval tactics_summary = dc_tactics . " (" . mvjoin(tactic_list, ", ") . ")",
+       active_rules_str = mvjoin(active_rules, ", "),
+       criticality_multiplier = round(criticality_multiplier, 2)
+| sort - killchain_risk_score, - dc_tactics, - raw_signal_count
+| rename triage_priority as "Triage Priority",
+         killchain_risk_score as "Decayed Risk Score",
+         tactics_summary as "Distinct MITRE Tactics",
+         kill_chain_progression as "Kill-Chain Progression",
+         active_rules_str as "Active Detections (Rule / MITRE)"
+| table "Triage Priority", risk_object, risk_object_type, asset_category, criticality_multiplier, "Decayed Risk Score", "Distinct MITRE Tactics", "Kill-Chain Progression", "Active Detections (Rule / MITRE)"
+          ]]></query>
+        </search>
+        <option name="count">15</option>
+        <option name="dataOverlayMode">none</option>
+        <option name="drilldown">row</option>
+        <option name="percentagesRow">false</option>
+        <option name="rowNumbers">true</option>
+        <option name="totalsRow">false</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Triage Priority">
+          <colorPalette type="map">{"Critical - Active Breach":#D62828,"High - Multi-Stage Intrusion":#F77F00,"Medium - Suspicious Activity":#FFD166,"Low - Baseline Telemetry":#06D6A0}</colorPalette>
+        </format>
+        <format type="color" field="Decayed Risk Score">
+          <colorPalette type="list">[#06D6A0,#FFD166,#F77F00,#D62828]</colorPalette>
+          <scale type="threshold">30,65,120</scale>
+        </format>
+        <drilldown>
+          <set token="selected_entity">$row.risk_object$</set>
+          <set token="selected_priority">$row.Triage Priority$</set>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+
+  <!-- Row 3: Drilldown Response Prescription & Activity Timeline -->
+  <row depends="$selected_entity$">
+    <panel>
+      <title>Incident Response Prescription: $selected_entity$ (Click Row to Close)</title>
+      <table>
+        <search base="entity_triage_base">
+          <query><![CDATA[
+| where risk_object="$selected_entity$"
+| eval Recommended_Response_Action = case(
+    triage_priority="Critical - Active Breach", "CONTAIN IMMEDIATELY — Isolate endpoint from network, revoke active identity sessions/tokens, block lateral pathways (T1021), and trigger forensic artifact capture.",
+    triage_priority="High - Multi-Stage Intrusion", "CONTAIN & REMEDIATE — Terminate unauthorized process tree, rotate compromised credentials, inspect persistence hooks, and trace origin source entity.",
+    triage_priority="Medium - Suspicious Activity" AND peak_fidelity < 0.35, "ALLOWLIST OR MONITOR — Low signal fidelity with high activity; verify authorized administrator action and update control_suppressions.csv if benign.",
+    triage_priority="Medium - Suspicious Activity", "TARGETED INVESTIGATION — Correlate with change management; isolate if unapproved or suppress baseline if authorized.",
+    1=1, "BASELINE MONITORING — Low-severity activity; allow temporal decay to clear baseline and monitor for secondary tactic progression."
+  ),
+  Multi_Tactic_Factor = "x" . tostring(round(tactic_escalation, 2)),
+  Peak_Signal_Fidelity = round(peak_fidelity, 3)
+| table risk_object, triage_priority, asset_category, Multi_Tactic_Factor, Peak_Signal_Fidelity, kill_chain_progression, Recommended_Response_Action
+| rename risk_object as "Target Entity (risk_object)",
+         triage_priority as "Priority",
+         asset_category as "Asset Category",
+         Multi_Tactic_Factor as "Multi-Tactic Factor",
+         Peak_Signal_Fidelity as "Peak Fidelity Score",
+         kill_chain_progression as "Kill-Chain Path",
+         Recommended_Response_Action as "Recommended Response Action (Contain / Suppress / Monitor)"
+          ]]></query>
+        </search>
+        <option name="count">5</option>
+        <option name="drilldown">row</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Priority">
+          <colorPalette type="map">{"Critical - Active Breach":#D62828,"High - Multi-Stage Intrusion":#F77F00,"Medium - Suspicious Activity":#FFD166,"Low - Baseline Telemetry":#06D6A0}</colorPalette>
+        </format>
+        <drilldown>
+          <unset token="selected_entity"></unset>
+          <unset token="selected_priority"></unset>
+        </drilldown>
+      </table>
+    </panel>
+
+    <panel>
+      <title>Entity Threat Severity Over Time: $selected_entity$</title>
+      <chart>
+        <search>
+          <query><![CDATA[
+$telemetry_mode$
+| eval risk_object = coalesce(risk_object, host, "unknown_entity")
+| where risk_object="$selected_entity$"
+| lookup detection_severity_lookup rule_id OUTPUTNEW kill_chain_phase, base_severity
+| eval kill_chain_phase = coalesce(kill_chain_phase, "Initial Compromise"),
+       risk_score = coalesce(tonumber(risk_score), tonumber(base_severity), 15.0)
+| timechart bins=40 sum(risk_score) by kill_chain_phase
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.axisTitleX.text">Timestamp</option>
+        <option name="charting.axisTitleY.text">Cumulative Risk Load</option>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.fieldColors">{"Reconnaissance": 0xFFD166, "Initial Compromise": 0xF77F00, "Active Foothold": 0x00B4D8, "Lateral Propagation": 0xEF476F, "Critical Impact": 0x9B2226}</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="height">240</option>
+      </chart>
+    </panel>
+  </row>
+
+  <!-- Row 4: Chronological Evidence Log -->
+  <row depends="$selected_entity$">
+    <panel>
+      <title>Chronological Telemetry Evidence &amp; Raw Log Summaries: $selected_entity$</title>
+      <table>
+        <search>
+          <query><![CDATA[
+$telemetry_mode$
+| eval risk_object = coalesce(risk_object, host, "unknown_entity")
+| where risk_object="$selected_entity$"
+| lookup detection_severity_lookup rule_id OUTPUTNEW rule_title, mitre_tactic, kill_chain_phase, signal_type, mitre_technique_id, base_severity
+| eval kill_chain_phase = coalesce(kill_chain_phase, "Initial Compromise"),
+       mitre_tactic = coalesce(mitre_tactic, "General"),
+       risk_score = round(coalesce(tonumber(risk_score), tonumber(base_severity), 15.0), 2),
+       impact_score = round(coalesce(tonumber(impact_score), 0.0), 2),
+       trust_score = round(coalesce(tonumber(trust_score), 0.0), 2),
+       raw_summary = coalesce(raw_summary, substr(_raw, 1, 240)),
+       Prescribed_Action = case(
+         kill_chain_phase IN ("Critical Impact", "Lateral Propagation") OR impact_score >= 25, "Contain",
+         trust_score > 0 OR (signal_type="Indicator" AND impact_score == 0), "Suppress / Allowlist",
+         1=1, "Monitor"
+       )
+| sort _time
+| eval Event_Time = strftime(_time, "%Y-%m-%d %H:%M:%S")
+| table Event_Time, kill_chain_phase, mitre_tactic, rule_id, mitre_technique_id, rule_title, signal_type, risk_score, impact_score, trust_score, src_entity, Prescribed_Action, raw_summary
+| rename Event_Time as "Timestamp",
+         kill_chain_phase as "Kill-Chain Phase",
+         mitre_tactic as "MITRE Tactic",
+         rule_id as "Rule ID",
+         mitre_technique_id as "MITRE ID",
+         rule_title as "Detection Title",
+         signal_type as "Signal Type",
+         risk_score as "Risk Score",
+         impact_score as "Impact Score",
+         trust_score as "Trust Credit",
+         src_entity as "Origin Vector (src_entity)",
+         Prescribed_Action as "Response Action",
+         raw_summary as "Raw Evidence Summary"
+          ]]></query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">true</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Kill-Chain Phase">
+          <colorPalette type="map">{"Reconnaissance":#FFD166,"Initial Compromise":#F77F00,"Active Foothold":#00B4D8,"Lateral Propagation":#EF476F,"Critical Impact":#9B2226}</colorPalette>
+        </format>
+        <format type="color" field="Response Action">
+          <colorPalette type="map">{"Contain":#D62828,"Suppress / Allowlist":#FFD166,"Monitor":#06D6A0}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

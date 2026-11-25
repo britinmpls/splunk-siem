@@ -1,0 +1,29 @@
+name: "RBA - RBA-007 Brute Force"
+id: RBA-007
+version: 1
+status: production
+type: TTP
+description: "High-frequency authentication probing credential stuffing or password spray activity"
+mitre_attack_technique:
+  - T1110
+  - T1621
+data_source:
+  - "Windows Security 4625"
+  - "Azure AD SignInLogs"
+  - "O365 Management Activity"
+  - "AWS CloudTrail ConsoleLogin"
+search: "`rba_telemetry_base` | `normalize_telemetry` | where `cond_rba_007` | `resolve_entity` | `calculate_rba_score(\"RBA-007\")` | fields - _raw | collect index=risk marker=\"source_app=rba_siem,rule=RBA-007\""
+risk_score:
+  mitre_tactic: "Credential Access"
+  kill_chain_phase: "Reconnaissance"
+  signal_type: Indicator
+  base_severity: 22
+  impact_weight: 0.2
+  decay_halflife_hrs: 12
+ground_truth_cohorts:
+  - "T1110*"
+  - T1621
+tests:
+  - name: "Logon failure spikes and MFA request fatigue prompts"
+    attack_data_cohort: T1621
+    expected_fire: true

@@ -1,0 +1,26 @@
+rule_id,mitre_technique_id,rule_title,mitre_tactic,kill_chain_phase,signal_type,base_severity,impact_weight,decay_halflife_hrs,description
+RBA-001,T1190,Exploit Public-Facing Application,Initial Access,Initial Compromise,Indicator,28,0.35,24,Adversary exploiting vulnerability in public-facing application or web shell execution
+RBA-002,T1059.003,Command and Scripting Interpreter: Windows Command Shell,Execution,Active Foothold,Indicator,20,0.25,12,Suspicious command shell or scripting interpreter execution on endpoint
+RBA-003,T1003,OS Credential Dumping,Credential Access,Active Foothold,High-Impact,48,0.90,48,Dumping authentication credentials from OS memory or security databases
+RBA-004,T1548.003,Sudo and Sudo Caching Abuse,Privilege Escalation,Active Foothold,High-Impact,36,0.70,24,Abuse of sudo privileges or cached elevation tokens to bypass security controls
+RBA-005,T1562.007,Disable Cloud Security Controls,Defense Evasion,Active Foothold,High-Impact,42,0.85,36,Modification or tampering of cloud firewalls security groups or diagnostic logging
+RBA-006,T1112,Modify Registry,Defense Evasion,Active Foothold,High-Impact,30,0.65,24,Unauthorized modification of Windows registry keys for persistence or security suppression
+RBA-007,T1110,Brute Force,Credential Access,Reconnaissance,Indicator,22,0.20,12,High-frequency authentication probing credential stuffing or password spray activity
+RBA-008,T1098,Account Manipulation,Persistence,Active Foothold,High-Impact,38,0.75,48,Unauthorized creation or privilege alteration of local domain or cloud accounts
+RBA-009,T1021.003,Distributed Component Object Model Lateral Movement,Lateral Movement,Lateral Propagation,Indicator,34,0.50,24,Lateral propagation via remote DCOM RPC interfaces between network hosts
+RBA-010,T1021.006,Windows Remote Management Lateral Movement,Lateral Movement,Lateral Propagation,Indicator,32,0.45,24,Lateral command execution via Windows Remote Management service
+RBA-011,T1580,Cloud Infrastructure Discovery,Discovery,Reconnaissance,Indicator,18,0.15,8,Reconnaissance and enumeration of cloud resources instances buckets or configurations
+RBA-012,T1486,Data Encrypted for Impact,Impact,Critical Impact,High-Impact,60,1.00,72,Encryption of system data or destruction of recovery shadow copies for extortion
+RBA-A01,T1499,Entity Event Volume Anomaly,Behavioral Anomaly,Reconnaissance,Indicator,16,0.25,12,Robust Median-MAD hourly event volume surge exceeding peer group baseline
+RBA-A02,T1204.002,Rare Process Execution on Host,Behavioral Anomaly,Reconnaissance,Indicator,22,0.35,24,Execution of previously unseen or statistically rare binary image on host
+RBA-A03,T1078,Rare Network Source for User,Behavioral Anomaly,Reconnaissance,Indicator,20,0.30,18,User account activity originating from a new or statistically rare network source
+RBA-A04,T1078.004,Off-Hours User Activity Anomaly,Behavioral Anomaly,Reconnaissance,Indicator,15,0.20,12,User activity occurring during rare hours outside established diurnal baseline
+T1003.001,T1003.001,LSASS Process Memory Dump,Credential Access,Active Foothold,High-Impact,50,0.95,48,Direct access to lsass.exe process memory to extract plaintext passwords or hashes
+T1562.008,T1562.008,Disable Cloud Audit Logging,Defense Evasion,Active Foothold,High-Impact,45,0.90,48,Disabling CloudTrail or audit log streams to blind security monitoring
+T1621,T1621,Multi-Factor Authentication Request Generation Abuse,Credential Access,Reconnaissance,Indicator,24,0.30,12,Repeated multi-factor authentication push bombardment to induce fatigue
+T1136,T1136,Create Account,Persistence,Active Foothold,High-Impact,36,0.70,36,Creation of unauthorized local or domain user account to establish persistent access
+T1136.003,T1136.003,Create Cloud Account,Persistence,Active Foothold,High-Impact,38,0.75,48,Creation of unauthorized cloud IAM user or role for administrative persistence
+T1526,T1526,Cloud Service Discovery,Discovery,Reconnaissance,Indicator,18,0.15,8,Enumeration of active cloud services and hosted application infrastructure
+T1530,T1530,Data from Cloud Storage,Discovery,Reconnaissance,Indicator,26,0.40,18,Retrieval or enumeration of sensitive objects and data from cloud storage buckets
+T1490,T1490,Inhibit System Recovery,Impact,Critical Impact,High-Impact,55,0.95,72,Deletion of volume shadow copies or backup catalogs to prevent system restoration
+DEFAULT,DEFAULT,Unclassified Security Indicator,General,Reconnaissance,Indicator,15,0.25,24,Default fallback detection profile for unmapped security indicators or techniques

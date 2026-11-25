@@ -1,0 +1,17 @@
+host_proc_key,risk_object,norm_image_lc,exec_count,first_seen_epoch,last_seen_epoch
+*|*/windows/system32/svchost.exe,*,*/windows/system32/svchost.exe,100,1700000000,2147483647
+*|*/windows/system32/conhost.exe,*,*/windows/system32/conhost.exe,100,1700000000,2147483647
+*|*/windows/system32/services.exe,*,*/windows/system32/services.exe,100,1700000000,2147483647
+*|*/windows/system32/lsass.exe,*,*/windows/system32/lsass.exe,100,1700000000,2147483647
+*|*/windows/system32/csrss.exe,*,*/windows/system32/csrss.exe,100,1700000000,2147483647
+*|*/windows/system32/smss.exe,*,*/windows/system32/smss.exe,100,1700000000,2147483647
+*|*/windows/system32/wininit.exe,*,*/windows/system32/wininit.exe,100,1700000000,2147483647
+*|*/windows/system32/winlogon.exe,*,*/windows/system32/winlogon.exe,100,1700000000,2147483647
+*|*/windows/system32/spoolsv.exe,*,*/windows/system32/spoolsv.exe,100,1700000000,2147483647
+*|*/windows/system32/taskhostw.exe,*,*/windows/system32/taskhostw.exe,100,1700000000,2147483647
+*|*/windows/system32/dwm.exe,*,*/windows/system32/dwm.exe,100,1700000000,2147483647
+*|*/windows/explorer.exe,*,*/windows/explorer.exe,100,1700000000,2147483647
+*|*/msmpeng.exe,*,*/msmpeng.exe,100,1700000000,2147483647
+*|*/splunkd.exe,*,*/splunkd.exe,100,1700000000,2147483647
+*|/usr/sbin/sshd,*,/usr/sbin/sshd,100,1700000000,2147483647
+*|/lib/systemd/systemd,*,/lib/systemd/systemd,100,1700000000,2147483647

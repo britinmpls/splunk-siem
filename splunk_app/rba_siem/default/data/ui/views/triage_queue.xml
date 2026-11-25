@@ -1,0 +1,279 @@
+<form version="1.1" theme="dark">
+  <label>Agentic Triage &amp; Human Approval Queue</label>
+  <description>Human-in-the-Loop Incident Triage Queue, Deterministic Dispositions &amp; Response Action Plans (index=triage app_version="rba_v2")</description>
+
+  <fieldset submitButton="false" autoRun="true">
+    <input type="dropdown" token="status_filter" searchWhenChanged="true">
+      <label>Approval Status</label>
+      <choice value="*">All Statuses (Pending &amp; Decided)</choice>
+      <choice value="pending">Pending Approval</choice>
+      <choice value="approved">Approved (Simulated Intent)</choice>
+      <choice value="rejected">Rejected</choice>
+      <default>pending</default>
+      <initialValue>pending</initialValue>
+    </input>
+    <input type="dropdown" token="priority_filter" searchWhenChanged="true">
+      <label>Triage Priority</label>
+      <choice value="*">All Priorities</choice>
+      <choice value="P1-Critical">P1-Critical</choice>
+      <choice value="P2-High">P2-High</choice>
+      <choice value="P3-Medium">P3-Medium</choice>
+      <choice value="P4-Low">P4-Low</choice>
+      <choice value="Critical - Active Breach">Critical - Active Breach</choice>
+      <choice value="High - Multi-Stage Intrusion">High - Multi-Stage Intrusion</choice>
+      <choice value="Medium - Suspicious Activity">Medium - Suspicious Activity</choice>
+      <choice value="Low - Baseline Telemetry">Low - Baseline Telemetry</choice>
+      <default>*</default>
+      <initialValue>*</initialValue>
+    </input>
+    <input type="dropdown" token="disposition_filter" searchWhenChanged="true">
+      <label>Disposition</label>
+      <choice value="*">All Dispositions</choice>
+      <choice value="true_positive">True Positive</choice>
+      <choice value="likely_true_positive">Likely True Positive</choice>
+      <choice value="needs_review">Needs Review</choice>
+      <choice value="benign_candidate">Benign Candidate</choice>
+      <default>*</default>
+      <initialValue>*</initialValue>
+    </input>
+    <input type="time" token="time_range" searchWhenChanged="true">
+      <label>Triage Event Window</label>
+      <default>
+        <earliest>0</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <!-- Base search reading newest state per triage_id -->
+  <search id="triage_state_base">
+    <query><![CDATA[
+search index=triage app_version="rba_v2"
+| eval ev_num = coalesce(tonumber(event_epoch), tonumber(created_epoch), tonumber(_time))
+| sort 0 - ev_num
+| dedup triage_id
+| eval confidence_pct = round(coalesce(tonumber(confidence), 0.0) * 100, 1),
+       fidelity_score = round(coalesce(tonumber(signal_fidelity_score), 0.0), 3),
+       criticality_multiplier = round(coalesce(tonumber(criticality_multiplier), 1.0), 2)
+| search approval_status="$status_filter$" triage_priority="$priority_filter$" disposition="$disposition_filter$"
+    ]]></query>
+    <earliest>$time_range.earliest$</earliest>
+    <latest>$time_range.latest$</latest>
+  </search>
+
+  <!-- Row 1: Queue KPI Overview -->
+  <row>
+    <panel>
+      <title>Pending Review &amp; Approval</title>
+      <single>
+        <search>
+          <query><![CDATA[
+search index=triage app_version="rba_v2"
+| eval ev_num = coalesce(tonumber(event_epoch), tonumber(created_epoch), tonumber(_time))
+| sort 0 - ev_num
+| dedup triage_id
+| stats count(eval(approval_status="pending")) as pending_cases
+| appendpipe [| stats count | where count=0 | eval pending_cases=0]
+| fields pending_cases
+          ]]></query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x1D3557","0xF77F00","0xD62828"]</option>
+        <option name="rangeValues">[1,5]</option>
+        <option name="underLabel">Awaiting Analyst Decision</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Approved (Simulated Containment)</title>
+      <single>
+        <search>
+          <query><![CDATA[
+search index=triage app_version="rba_v2"
+| eval ev_num = coalesce(tonumber(event_epoch), tonumber(created_epoch), tonumber(_time))
+| sort 0 - ev_num
+| dedup triage_id
+| stats count(eval(approval_status="approved")) as approved_cases
+| appendpipe [| stats count | where count=0 | eval approved_cases=0]
+| fields approved_cases
+          ]]></query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x118AB2","0x06D6A0"]</option>
+        <option name="rangeValues">[1]</option>
+        <option name="underLabel">Containment Intent Confirmed</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Rejected / Suppressed</title>
+      <single>
+        <search>
+          <query><![CDATA[
+search index=triage app_version="rba_v2"
+| eval ev_num = coalesce(tonumber(event_epoch), tonumber(created_epoch), tonumber(_time))
+| sort 0 - ev_num
+| dedup triage_id
+| stats count(eval(approval_status="rejected")) as rejected_cases
+| appendpipe [| stats count | where count=0 | eval rejected_cases=0]
+| fields rejected_cases
+          ]]></query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x118AB2","0x6C757D"]</option>
+        <option name="rangeValues">[1]</option>
+        <option name="underLabel">Excluded False Positives</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Total Triaged Entities</title>
+      <single>
+        <search>
+          <query><![CDATA[
+search index=triage app_version="rba_v2"
+| stats dc(risk_object) as total_entities
+| appendpipe [| stats count | where count=0 | eval total_entities=0]
+| fields total_entities
+          ]]></query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="rangeColors">["0x118AB2","0x00B4D8"]</option>
+        <option name="rangeValues">[10]</option>
+        <option name="underLabel">Distinct Entity Cases In Queue</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <!-- Row 2: Operational Guidance & Status Banner -->
+  <row>
+    <panel>
+      <html>
+        <div style="background-color: #1a2332; border-left: 4px solid #00B4D8; padding: 10px 15px; margin-bottom: 10px; border-radius: 4px;">
+          <h4 style="margin: 0 0 5px 0; color: #4CC9F0;">Agentic Triage Engine &amp; MCP Approval Server</h4>
+          <p style="margin: 0; font-size: 13px; color: #E0E1DD;">
+            Deterministic risk reasoning maps RBA notables into incident narratives and response actions.
+            To triage current notables into this queue, run from terminal:
+            <code style="background-color: #0b1320; color: #06D6A0; padding: 2px 6px; border-radius: 3px;">python -m execution.triage_cli --run</code>
+            | To approve an incident:
+            <code style="background-color: #0b1320; color: #06D6A0; padding: 2px 6px; border-radius: 3px;">python -m execution.triage_cli --approve &lt;triage_id&gt; --reviewer &lt;name&gt;</code>.
+            <em>Note: All approvals simulate intent in Splunk index=triage and execute zero code on remote endpoints.</em>
+          </p>
+        </div>
+      </html>
+    </panel>
+  </row>
+
+  <!-- Row 3: Interactive Triage Approval Queue Table -->
+  <row>
+    <panel>
+      <title>Entity Triage Approval Queue (Click Row to View Incident Story &amp; Recommended Actions)</title>
+      <table>
+        <search base="triage_state_base">
+          <query><![CDATA[
+| eval Formatted_Time = strftime(coalesce(tonumber(event_epoch), tonumber(created_epoch), _time), "%Y-%m-%d %H:%M:%S"),
+       Reviewer_Info = coalesce(reviewer, "Unassigned"),
+       Actions_Summary = substr(replace(replace(coalesce(recommended_actions, ""), "[\x22\x5b\x5d]+", ""), "[\r\n]+", " "), 1, 100)
+| sort - ev_num
+| table triage_id, Formatted_Time, triage_priority, risk_object, risk_object_type, disposition, confidence_pct, approval_status, Reviewer_Info, asset_category, fidelity_score, distinct_tactics, max_kill_chain_phase, Actions_Summary
+| rename triage_id as "Triage ID",
+         Formatted_Time as "Timestamp",
+         triage_priority as "Priority",
+         risk_object as "Target Entity (risk_object)",
+         risk_object_type as "Entity Type",
+         disposition as "Disposition",
+         confidence_pct as "Confidence (%)",
+         approval_status as "Approval Status",
+         Reviewer_Info as "Reviewer",
+         asset_category as "Asset Category",
+         fidelity_score as "Fidelity Score",
+         distinct_tactics as "Tactics",
+         max_kill_chain_phase as "Peak Phase",
+         Actions_Summary as "Proposed Actions Summary"
+| appendpipe [
+    | stats count
+    | where count=0
+    | eval "Triage ID"="QUEUE_EMPTY",
+           "Priority"="INFO",
+           "Target Entity (risk_object)"="No items match filter",
+           "Disposition"="Run triage agent CLI",
+           "Approval Status"="pending",
+           "Proposed Actions Summary"="Execute: python -m execution.triage_cli --run"
+]
+          ]]></query>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">row</option>
+        <option name="rowNumbers">true</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Priority">
+          <colorPalette type="map">{"P1-Critical":#D62828,"P2-High":#F77F00,"P3-Medium":#FFD166,"P4-Low":#06D6A0,"Critical - Active Breach":#D62828,"High - Multi-Stage Intrusion":#F77F00,"Medium - Suspicious Activity":#FFD166,"Low - Baseline Telemetry":#06D6A0,"INFO":#495057}</colorPalette>
+        </format>
+        <format type="color" field="Approval Status">
+          <colorPalette type="map">{"pending":#F77F00,"approved":#06D6A0,"rejected":#6C757D}</colorPalette>
+        </format>
+        <format type="color" field="Disposition">
+          <colorPalette type="map">{"true_positive":#D62828,"likely_true_positive":#F77F00,"needs_review":#FFD166,"benign_candidate":#06D6A0}</colorPalette>
+        </format>
+        <drilldown>
+          <set token="selected_triage_id">$row.Triage ID$</set>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+
+  <!-- Row 4: Detailed Drilldown Case Narrative & Recommended Actions -->
+  <row depends="$selected_triage_id$">
+    <panel>
+      <title>Case Narrative &amp; Action Plan: $selected_triage_id$ (Click Row to Close)</title>
+      <table>
+        <search base="triage_state_base">
+          <query><![CDATA[
+| where triage_id="$selected_triage_id$"
+| table triage_id, risk_object, triage_priority, disposition, confidence_pct, approval_status, reviewer, story, recommended_actions, decision_note
+| rename triage_id as "Triage ID",
+         risk_object as "Target Entity",
+         triage_priority as "Priority",
+         disposition as "Disposition",
+         confidence_pct as "Confidence (%)",
+         approval_status as "Status",
+         reviewer as "Reviewer",
+         story as "Incident Narrative & Kill-Chain Evidence",
+         recommended_actions as "Recommended Prescriptive Actions",
+         decision_note as "Decision Notes"
+          ]]></query>
+        </search>
+        <option name="count">1</option>
+        <option name="drilldown">row</option>
+        <option name="wrap">true</option>
+        <drilldown>
+          <unset token="selected_triage_id"></unset>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+</form>

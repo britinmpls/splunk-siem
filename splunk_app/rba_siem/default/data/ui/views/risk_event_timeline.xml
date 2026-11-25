@@ -1,0 +1,189 @@
+<form version="1.1" theme="dark">
+  <label>Risk Event Timeline</label>
+  <description>Chronological Entity Kill-Chain Trajectory, Multi-Tactic Attack Spread, Cumulative Risk Curve &amp; Telemetry Evidence</description>
+
+  <fieldset submitButton="false" autoRun="true">
+    <input type="dropdown" token="selected_entity" searchWhenChanged="true">
+      <label>Target Entity (risk_object)</label>
+      <search>
+        <query><![CDATA[
+`risk_data_base`
+| fillnull value="high" entity_confidence
+| where entity_confidence!="low"
+| stats count as events, max(_time) as last_seen, max(risk_score) as peak_risk by risk_object
+| sort - peak_risk, - events
+| head 50
+        ]]></query>
+        <earliest>0</earliest>
+        <latest>now</latest>
+      </search>
+      <fieldForLabel>risk_object</fieldForLabel>
+      <fieldForValue>risk_object</fieldForValue>
+      <default>win-dc-128</default>
+      <initialValue>win-dc-128</initialValue>
+    </input>
+    <input type="time" token="time_range" searchWhenChanged="true">
+      <label>Analysis Window</label>
+      <default>
+        <earliest>0</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <!-- Base search for selected entity -->
+  <search id="timeline_entity_base">
+    <query><![CDATA[
+`risk_data_base`
+| where risk_object="$selected_entity$"
+| lookup detection_severity_lookup rule_id OUTPUTNEW rule_title, mitre_tactic, kill_chain_phase, signal_type, impact_weight, decay_halflife_hrs, mitre_technique_id
+| lookup asset_criticality_lookup entity_pattern AS risk_object OUTPUTNEW asset_category, criticality_tier, criticality_multiplier
+| eval mitre_tactic = coalesce(mitre_tactic, "General"),
+       kill_chain_phase = coalesce(kill_chain_phase, "Initial Compromise"),
+       asset_category = coalesce(asset_category, "Standard Host/Workstation"),
+       criticality_tier = coalesce(criticality_tier, "Tier-3 (Standard)"),
+       criticality_multiplier = coalesce(tonumber(criticality_multiplier), 1.0),
+       risk_score = round(coalesce(tonumber(risk_score), 15.0), 2),
+       impact_score = round(coalesce(tonumber(impact_score), 0.0), 2),
+       trust_score = round(coalesce(tonumber(trust_score), 0.0), 2),
+       signal_fidelity_score = round(coalesce(tonumber(signal_fidelity_score), 0.5), 3),
+       decay_halflife_hrs = coalesce(tonumber(decay_halflife_hrs), 24.0),
+       raw_summary = coalesce(raw_summary, substr(_raw, 1, 240))
+| eventstats max(_time) as max_entity_time
+| eval decay_factor = pow(2, 0 - (max_entity_time - _time) / (decay_halflife_hrs * 3600)),
+       decayed_risk = round(risk_score * decay_factor, 2)
+    ]]></query>
+    <earliest>$time_range.earliest$</earliest>
+    <latest>$time_range.latest$</latest>
+  </search>
+
+  <!-- Row 1: Entity Summary Profile -->
+  <row>
+    <panel>
+      <title>Entity Profile &amp; Asset Category Summary</title>
+      <table>
+        <search base="timeline_entity_base">
+          <query><![CDATA[
+| stats first(risk_object_type) as entity_type,
+        first(asset_category) as asset_category,
+        first(criticality_tier) as criticality_tier,
+        max(criticality_multiplier) as criticality_mult,
+        dc(mitre_tactic) as tactic_count,
+        values(mitre_tactic) as tactics,
+        values(kill_chain_phase) as observed_phases,
+        count as total_events,
+        sum(risk_score) as gross_risk,
+        sum(decayed_risk) as net_decayed_risk,
+        max(signal_fidelity_score) as peak_fidelity
+| eval criticality_mult = "x" . tostring(round(criticality_mult, 2)),
+       tactics_list = tactic_count . " (" . mvjoin(tactics, ", ") . ")",
+       phase_path = mvjoin(observed_phases, " -> "),
+       gross_risk = round(gross_risk, 1),
+       net_decayed_risk = round(net_decayed_risk, 1)
+| table entity_type, asset_category, criticality_tier, criticality_mult, tactics_list, phase_path, total_events, gross_risk, net_decayed_risk, peak_fidelity
+| rename entity_type as "Entity Type",
+         asset_category as "Asset Category",
+         criticality_tier as "Criticality Tier",
+         criticality_mult as "Criticality Multiplier",
+         tactics_list as "Covered MITRE Tactics",
+         phase_path as "Kill-Chain Progression",
+         total_events as "Total Signals",
+         gross_risk as "Gross Risk Score",
+         net_decayed_risk as "Decayed Risk Score",
+         peak_fidelity as "Peak Signal Fidelity"
+          ]]></query>
+        </search>
+        <option name="count">1</option>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+
+  <!-- Row 2: Chronological Kill-Chain Activity & Cumulative Risk Curve -->
+  <row>
+    <panel>
+      <title>Chronological Attack Volume by MITRE Tactic</title>
+      <chart>
+        <search base="timeline_entity_base">
+          <query><![CDATA[
+| timechart bins=30 sum(risk_score) by mitre_tactic
+          ]]></query>
+        </search>
+        <option name="charting.axisTitleX.text">Timeline</option>
+        <option name="charting.axisTitleY.text">Attack Severity Load</option>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="height">280</option>
+      </chart>
+    </panel>
+
+    <panel>
+      <title>Cumulative Risk vs. Decayed Risk Curve</title>
+      <chart>
+        <search base="timeline_entity_base">
+          <query><![CDATA[
+| sort _time
+| streamstats sum(risk_score) as "Gross Cumulative Risk", sum(decayed_risk) as "Decayed Risk Load"
+| timechart bins=30 max("Gross Cumulative Risk") as "Gross Cumulative Risk", max("Decayed Risk Load") as "Decayed Risk Load"
+          ]]></query>
+        </search>
+        <option name="charting.axisTitleX.text">Timeline</option>
+        <option name="charting.axisTitleY.text">Risk Score</option>
+        <option name="charting.chart">line</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.fieldColors">{"Gross Cumulative Risk": 0xEF476F, "Decayed Risk Load": 0x06D6A0}</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="height">280</option>
+      </chart>
+    </panel>
+  </row>
+
+  <!-- Row 3: Chronological Telemetry Evidence & MITRE Badges -->
+  <row>
+    <panel>
+      <title>Chronological Entity Telemetry Evidence &amp; MITRE Badges ($selected_entity$)</title>
+      <table>
+        <search base="timeline_entity_base">
+          <query><![CDATA[
+| sort _time
+| eval Time = strftime(_time, "%Y-%m-%d %H:%M:%S"),
+       MITRE = coalesce(mitre_technique_id, "T0000"),
+       Rule = rule_id . " (" . coalesce(rule_title, "Unknown") . ")",
+       Response_Verdict = case(
+         kill_chain_phase="Critical Impact" OR impact_score >= 30, "CRITICAL SYSTEM IMPACT",
+         kill_chain_phase="Lateral Propagation", "ACTIVE LATERAL PROPAGATION",
+         signal_fidelity_score > 0.35, "ACTIVE FOOTHOLD",
+         1=1, "EARLY RECONNAISSANCE"
+       )
+| table Time, kill_chain_phase, mitre_tactic, Rule, MITRE, signal_type, risk_score, decayed_risk, impact_score, trust_score, signal_fidelity_score, src_entity, Response_Verdict, raw_summary
+| rename Time as "Timestamp",
+         kill_chain_phase as "Kill-Chain Phase",
+         mitre_tactic as "MITRE Tactic",
+         Rule as "Detection Rule",
+         signal_type as "Signal Type",
+         risk_score as "Base Risk",
+         decayed_risk as "Decayed Risk",
+         impact_score as "Impact Score",
+         trust_score as "Trust Credit",
+         signal_fidelity_score as "Fidelity Score",
+         src_entity as "Source Entity",
+         Response_Verdict as "Severity Verdict",
+         raw_summary as "Raw Telemetry Evidence"
+          ]]></query>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">true</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Kill-Chain Phase">
+          <colorPalette type="map">{"Reconnaissance":#FFD166,"Initial Compromise":#F77F00,"Active Foothold":#00B4D8,"Lateral Propagation":#EF476F,"Critical Impact":#9B2226}</colorPalette>
+        </format>
+        <format type="color" field="Severity Verdict">
+          <colorPalette type="map">{"CRITICAL SYSTEM IMPACT":#D62828,"ACTIVE LATERAL PROPAGATION":#EF476F,"ACTIVE FOOTHOLD":#F77F00,"EARLY RECONNAISSANCE":#06D6A0}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

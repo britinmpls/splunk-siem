@@ -1,0 +1,1 @@
+checked_epoch,source_events,risk_events,source_max_indextime,risk_max_indextime,source_ingest_lag_sec,risk_scoring_lag_sec,pipeline_delta_lag_sec,pipeline_status

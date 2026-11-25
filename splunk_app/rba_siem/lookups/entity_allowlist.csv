@@ -1,0 +1,29 @@
+entity_pattern,entity_class,action,reason
+127.*,loopback/internal_noise,suppress,Local loopback address
+0.0.0.0,loopback/internal_noise,suppress,Null network destination
+::1,loopback/internal_noise,suppress,IPv6 loopback address
+169.254.*,loopback/internal_noise,suppress,Link-local auto-configuration address
+localhost,loopback/internal_noise,suppress,Localhost loopback reference
+local,loopback/internal_noise,suppress,Generic local interface reference
+system,loopback/internal_noise,suppress,Operating system pseudo-user
+local service,loopback/internal_noise,suppress,Windows local service account
+network service,loopback/internal_noise,suppress,Windows network service account
+anonymous logon,loopback/internal_noise,suppress,Unauthenticated Windows session
+dwm-*,loopback/internal_noise,suppress,Desktop Window Manager session token
+umfd-*,loopback/internal_noise,suppress,User Mode Font Driver session token
+*$,loopback/internal_noise,suppress,Machine computer account Kerberos ticket
+not available,loopback/internal_noise,suppress,Missing field placeholder
+unknown,loopback/internal_noise,suppress,Unresolved entity token
+root,shared_credential,allow,Shared administrative root superuser
+administrator,shared_credential,allow,Shared administrative domain/local account
+admin,shared_credential,allow,Generic administrative account
+ubuntu,shared_credential,allow,Default cloud image user
+ec2-user,shared_credential,allow,AWS EC2 default administrative user
+*qualys*,scanner/known_benign,dampen,Authorized vulnerability scanner service
+*nessus*,scanner/known_benign,dampen,Authorized vulnerability scanner service
+*rapid7*,scanner/known_benign,dampen,Authorized vulnerability scanner service
+aws-internal*,scanner/known_benign,dampen,AWS cloud infrastructure maintenance service
+*healthcheck*,scanner/known_benign,suppress,Automated infrastructure healthcheck probe
+windows,scanner/known_benign,allow,Generic OS platform identifier
+linux,scanner/known_benign,allow,Generic OS platform identifier
+*,standard_entity,allow,Standard enterprise entity

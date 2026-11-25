@@ -1,0 +1,62 @@
+name: RBA SIEM CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_live_replay:
+        description: "Run live Splunk replay & dashboard validation on a self-hosted runner"
+        required: false
+        default: "false"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-unit-validation:
+    name: Python 3.10+ Unit Tests, Detection-as-Code & App Packager
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 (stdlib-only, zero pip dependencies)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run offline unit & static validation test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify Detection-as-Code YAML <-> Splunk .conf/CSV parity
+        run: python -m execution.detections --check
+
+      - name: Validate .conf/.csv/.xml and build dist/rba_siem.spl
+        run: python -m execution.package_app
+
+      - name: Upload packaged rba_siem.spl artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rba_siem-spl
+          path: dist/rba_siem.spl
+
+  live-replay-evaluation:
+    name: Live Splunk Replay & Dashboard Verification (Self-Hosted / Manual)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_replay == 'true' }}
+    runs-on: self-hosted
+    needs: static-and-unit-validation
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy app package and verify health
+        run: python -m execution.deploy_and_backfill --deploy --verify
+
+      - name: Validate all SimpleXML dashboard panels against live Splunk
+        run: python -m execution.validate_dashboards
+
+      - name: Execute ground-truth dataset replay evaluation with quality gates
+        run: python -m execution.replay_eval --min-recall 0.50 --min-f1 0.05

@@ -1,0 +1,42 @@
+name: rba-siem
+
+services:
+  splunk:
+    image: splunk/splunk:latest
+    container_name: rba-splunk
+    hostname: splunk-rba
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      SPLUNK_START_ARGS: "--accept-license"
+      SPLUNK_GENERAL_TERMS: "--accept-sgt-current-at-splunk-com"
+      SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:?Set SPLUNK_PASSWORD in .env before starting Splunk}"
+      SPLUNK_INDEX_ATTACK_DATA: "${SPLUNK_SOURCE_INDEX:-attack_data}"
+      SPLUNK_INDEX_RISK: "risk"
+      SPLUNK_INDEX_TRIAGE: "triage"
+      SPLUNK_CMD_1: "add index ${SPLUNK_SOURCE_INDEX:-attack_data} -auth admin:${SPLUNK_PASSWORD}"
+      SPLUNK_CMD_2: "add index risk -auth admin:${SPLUNK_PASSWORD}"
+      SPLUNK_CMD_3: "add index triage -auth admin:${SPLUNK_PASSWORD}"
+    ports:
+      - "127.0.0.1:${SPLUNK_WEB_PORT:-8000}:8000"
+      - "127.0.0.1:${SPLUNK_MGMT_PORT:-8089}:8089"
+    volumes:
+      - ./splunk_app/rba_siem:/opt/splunk/etc/apps/rba_siem
+      - splunk_var:/opt/splunk/var
+      - splunk_etc:/opt/splunk/etc
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -skf https://127.0.0.1:8089/services/server/health/splunkd || exit 1"
+        ]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+
+volumes:
+  splunk_var:
+  splunk_etc:

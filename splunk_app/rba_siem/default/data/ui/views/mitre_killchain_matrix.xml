@@ -1,0 +1,271 @@
+<form version="1.1" theme="dark">
+  <label>MITRE ATT&amp;CK Kill-Chain Matrix</label>
+  <description>MITRE ATT&amp;CK Tactic x Kill-Chain Phase Risk Matrix, Detection Catalog (RBA-001..RBA-A04) &amp; Source Coverage Benchmark</description>
+
+  <fieldset submitButton="false" autoRun="true">
+    <input type="dropdown" token="telemetry_mode" searchWhenChanged="true">
+      <label>Telemetry Mode</label>
+      <choice value="`risk_data_base`">Populated RBA Risk Index (index=risk, Deduplicated)</choice>
+      <choice value="`evaluate_all_rba_detections`">Live Evaluation Across Source Data</choice>
+      <default>`risk_data_base`</default>
+      <initialValue>`risk_data_base`</initialValue>
+    </input>
+    <input type="time" token="time_range" searchWhenChanged="true">
+      <label>Analysis Window</label>
+      <default>
+        <earliest>0</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+    <input type="dropdown" token="dataset_filter" searchWhenChanged="true">
+      <label>Source Dataset Filter</label>
+      <choice value="*">All Log Sources / Datasets</choice>
+      <default>*</default>
+      <initialValue>*</initialValue>
+      <fieldForLabel>source_dataset</fieldForLabel>
+      <fieldForValue>source_dataset</fieldForValue>
+      <search>
+        <query><![CDATA[
+$telemetry_mode$
+| eval source_dataset = coalesce(source_dataset, host, sourcetype, "UNSPECIFIED")
+| stats count by source_dataset
+| sort source_dataset
+        ]]></query>
+      </search>
+    </input>
+  </fieldset>
+
+  <!-- Transforming base search across rule_id, mitre_tactic, kill_chain_phase, source_dataset, risk_object -->
+  <search id="matrix_telemetry_base">
+    <query><![CDATA[
+$telemetry_mode$
+| lookup detection_severity_lookup rule_id OUTPUTNEW rule_title, mitre_tactic, kill_chain_phase, signal_type, base_severity, impact_weight, decay_halflife_hrs, mitre_technique_id
+| eval source_dataset = coalesce(source_dataset, host, sourcetype, "UNSPECIFIED"),
+       risk_object = coalesce(risk_object, host, "unknown_entity"),
+       mitre_tactic = coalesce(mitre_tactic, "General"),
+       kill_chain_phase = coalesce(kill_chain_phase, "Initial Compromise"),
+       risk_score = coalesce(tonumber(risk_score), tonumber(base_severity), 15.0)
+| search source_dataset="$dataset_filter$"
+| stats count as raw_hits,
+        avg(risk_score) as avg_risk_score,
+        max(risk_score) as peak_risk_score
+        by rule_id, mitre_tactic, kill_chain_phase, source_dataset, risk_object
+| eval dampened_risk = round(avg_risk_score * ln(1 + raw_hits), 2)
+    ]]></query>
+    <earliest>$time_range.earliest$</earliest>
+    <latest>$time_range.latest$</latest>
+  </search>
+
+  <!-- Row 1: MITRE ATT&CK Tactic x Kill-Chain Phase Heatmap Matrix -->
+  <row>
+    <panel>
+      <title>MITRE ATT&amp;CK Tactic x Kill-Chain Phase Risk Matrix</title>
+      <table>
+        <search base="matrix_telemetry_base">
+          <query><![CDATA[
+| append [
+    | inputlookup detection_severity_lookup
+    | where isnotnull(mitre_tactic) AND mitre_tactic!="" AND rule_id!="DEFAULT"
+    | eval raw_hits=0, dampened_risk=0, risk_object=null()
+    | fields mitre_tactic, kill_chain_phase, raw_hits, dampened_risk, risk_object
+  ]
+| stats sum(eval(if(kill_chain_phase="Reconnaissance", dampened_risk, 0))) as "Reconnaissance",
+        sum(eval(if(kill_chain_phase="Initial Compromise", dampened_risk, 0))) as "Initial Compromise",
+        sum(eval(if(kill_chain_phase="Active Foothold", dampened_risk, 0))) as "Active Foothold",
+        sum(eval(if(kill_chain_phase="Lateral Propagation", dampened_risk, 0))) as "Lateral Propagation",
+        sum(eval(if(kill_chain_phase="Critical Impact", dampened_risk, 0))) as "Critical Impact",
+        sum(dampened_risk) as Total_Attenuated_Risk,
+        dc(risk_object) as Distinct_Entities,
+        sum(raw_hits) as Raw_Telemetry_Hits
+        by mitre_tactic
+| eval "Reconnaissance" = round('Reconnaissance', 1),
+       "Initial Compromise" = round('Initial Compromise', 1),
+       "Active Foothold" = round('Active Foothold', 1),
+       "Lateral Propagation" = round('Lateral Propagation', 1),
+       "Critical Impact" = round('Critical Impact', 1),
+       Total_Attenuated_Risk = round(Total_Attenuated_Risk, 1)
+| sort - Total_Attenuated_Risk, mitre_tactic
+| rename mitre_tactic as "MITRE Tactic",
+         Total_Attenuated_Risk as "Total Attenuated Risk",
+         Distinct_Entities as "Targeted Entities",
+         Raw_Telemetry_Hits as "Raw Detection Hits"
+          ]]></query>
+        </search>
+        <option name="count">15</option>
+        <option name="dataOverlayMode">heatmap</option>
+        <option name="drilldown">none</option>
+        <option name="percentagesRow">false</option>
+        <option name="rowNumbers">false</option>
+        <option name="totalsRow">true</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Reconnaissance">
+          <colorPalette type="minMidMax" maxColor="#FFD166" midColor="#3A506B" minColor="#1B263B"></colorPalette>
+          <scale type="minMidMax" midType="percentile" midValue="50"></scale>
+        </format>
+        <format type="color" field="Initial Compromise">
+          <colorPalette type="minMidMax" maxColor="#F77F00" midColor="#5C3D2E" minColor="#1B263B"></colorPalette>
+          <scale type="minMidMax" midType="percentile" midValue="50"></scale>
+        </format>
+        <format type="color" field="Active Foothold">
+          <colorPalette type="minMidMax" maxColor="#00B4D8" midColor="#204060" minColor="#1B263B"></colorPalette>
+          <scale type="minMidMax" midType="percentile" midValue="50"></scale>
+        </format>
+        <format type="color" field="Lateral Propagation">
+          <colorPalette type="minMidMax" maxColor="#EF476F" midColor="#6A2C40" minColor="#1B263B"></colorPalette>
+          <scale type="minMidMax" midType="percentile" midValue="50"></scale>
+        </format>
+        <format type="color" field="Critical Impact">
+          <colorPalette type="minMidMax" maxColor="#D62828" midColor="#641220" minColor="#1B263B"></colorPalette>
+          <scale type="minMidMax" midType="percentile" midValue="50"></scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+
+  <!-- Row 2: Detection Catalog & Hit Distribution across RBA-001..RBA-A04 -->
+  <row>
+    <panel>
+      <title>Detection Signal Volume &amp; Risk Load (RBA-001 .. RBA-A04)</title>
+      <chart>
+        <search base="matrix_telemetry_base">
+          <query><![CDATA[
+| append [
+    | inputlookup detection_severity_lookup
+    | where match(rule_id, "^RBA-[0-9A-Z]+$")
+    | eval raw_hits=0, dampened_risk=0, risk_object=null()
+    | fields rule_id, raw_hits, dampened_risk, risk_object
+  ]
+| stats sum(dampened_risk) as "Attenuated Risk Load",
+        dc(risk_object) as "Targeted Entities"
+        by rule_id
+| where match(rule_id, "^RBA-[0-9A-Z]+$")
+| sort rule_id
+          ]]></query>
+        </search>
+        <option name="charting.axisTitleX.text">RBA Rule ID</option>
+        <option name="charting.axisTitleY.text">Attenuated Risk Load</option>
+        <option name="charting.axisTitleY2.text">Targeted Entities</option>
+        <option name="charting.axisY2.enabled">1</option>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.overlayFields">"Targeted Entities"</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.fieldColors">{"Attenuated Risk Load": 0x00B4D8, "Targeted Entities": 0xEF476F}</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="height">320</option>
+      </chart>
+    </panel>
+
+    <panel>
+      <title>Detection Catalog &amp; Severity Profile (RBA-001 .. RBA-A04)</title>
+      <table>
+        <search base="matrix_telemetry_base">
+          <query><![CDATA[
+| stats sum(raw_hits) as live_hits,
+        dc(risk_object) as live_entities,
+        sum(dampened_risk) as live_attenuated_risk
+        by rule_id
+| append [
+    | inputlookup detection_severity_lookup
+    | where match(rule_id, "^RBA-[0-9A-Z]+$")
+    | eval live_hits=0, live_entities=0, live_attenuated_risk=0
+    | fields rule_id, mitre_technique_id, rule_title, mitre_tactic, kill_chain_phase, signal_type, base_severity, impact_weight, decay_halflife_hrs, live_hits, live_entities, live_attenuated_risk
+  ]
+| stats first(mitre_technique_id) as mitre_technique_id,
+        first(rule_title) as rule_title,
+        first(mitre_tactic) as mitre_tactic,
+        first(kill_chain_phase) as kill_chain_phase,
+        first(signal_type) as signal_type,
+        max(base_severity) as base_severity,
+        max(impact_weight) as impact_weight,
+        max(decay_halflife_hrs) as decay_halflife_hrs,
+        sum(live_hits) as Raw_Hits,
+        max(live_entities) as Targeted_Entities,
+        sum(live_attenuated_risk) as Attenuated_Risk
+        by rule_id
+| where match(rule_id, "^RBA-[0-9A-Z]+$")
+| eval Attenuated_Risk = round(Attenuated_Risk, 1),
+       Catalog_Status = if(Raw_Hits > 0, "ACTIVE TELEMETRY", "DORMANT")
+| sort rule_id
+| table rule_id, mitre_technique_id, rule_title, mitre_tactic, kill_chain_phase, signal_type, base_severity, decay_halflife_hrs, Raw_Hits, Targeted_Entities, Attenuated_Risk, Catalog_Status
+| rename rule_id as "Rule ID",
+         mitre_technique_id as "MITRE ID",
+         rule_title as "Detection Title",
+         mitre_tactic as "MITRE Tactic",
+         kill_chain_phase as "Kill-Chain Phase",
+         signal_type as "Signal Type",
+         base_severity as "Severity",
+         decay_halflife_hrs as "Half-Life (h)",
+         Raw_Hits as "Raw Hits",
+         Targeted_Entities as "Entities",
+         Attenuated_Risk as "Attenuated Risk",
+         Catalog_Status as "Status"
+          ]]></query>
+        </search>
+        <option name="count">12</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">false</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Status">
+          <colorPalette type="map">{"ACTIVE TELEMETRY":#06D6A0,"DORMANT":#495057}</colorPalette>
+        </format>
+        <format type="color" field="Kill-Chain Phase">
+          <colorPalette type="map">{"Reconnaissance":#FFD166,"Initial Compromise":#F77F00,"Active Foothold":#00B4D8,"Lateral Propagation":#EF476F,"Critical Impact":#9B2226}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+
+  <!-- Row 3: Log Source Dataset Coverage Benchmark -->
+  <row>
+    <panel>
+      <title>Source Dataset &amp; Cohort Benchmark — Detection Coverage &amp; Risk Prioritization</title>
+      <table>
+        <search base="matrix_telemetry_base">
+          <query><![CDATA[
+| stats sum(raw_hits) as detected_events,
+        dc(risk_object) as resolved_entities,
+        dc(rule_id) as distinct_rules,
+        values(rule_id) as triggered_rules,
+        values(kill_chain_phase) as phases_seen,
+        sum(dampened_risk) as dataset_attenuated_risk,
+        max(peak_risk_score) as peak_event_risk
+        by source_dataset
+| eval Prioritized_Dataset_Risk = round(dataset_attenuated_risk, 2),
+       Peak_Signal_Risk = round(peak_event_risk, 2),
+       Triggered_Rules = coalesce(mvjoin(triggered_rules, ", "), "None"),
+       Phases_Observed = coalesce(mvjoin(phases_seen, " -> "), "Unobserved"),
+       Coverage_Status = case(
+         detected_events > 0 AND distinct_rules >= 2, "COVERED — MULTI-RULE ESCALATION",
+         detected_events > 0, "COVERED — DETECTED & PRIORITIZED",
+         1=1, "UNMAPPED SOURCE DATASET"
+       )
+| sort - Prioritized_Dataset_Risk, - detected_events
+| table source_dataset, Coverage_Status, detected_events, resolved_entities, distinct_rules, Triggered_Rules, Phases_Observed, Peak_Signal_Risk, Prioritized_Dataset_Risk
+| rename source_dataset as "Source Dataset / Host",
+         Coverage_Status as "Coverage Status",
+         detected_events as "RBA Risk Matches",
+         resolved_entities as "Resolved Entities",
+         distinct_rules as "Rule Diversity",
+         Triggered_Rules as "Triggered Detections",
+         Phases_Observed as "Observed Kill-Chain Phases",
+         Peak_Signal_Risk as "Peak Signal Risk",
+         Prioritized_Dataset_Risk as "Prioritized Risk Score"
+          ]]></query>
+        </search>
+        <option name="count">25</option>
+        <option name="dataOverlayMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">true</option>
+        <option name="totalsRow">true</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Coverage Status">
+          <colorPalette type="map">{"COVERED — MULTI-RULE ESCALATION":#06D6A0,"COVERED — DETECTED &amp; PRIORITIZED":#00B4D8,"UNMAPPED SOURCE DATASET":#EF476F}</colorPalette>
+        </format>
+        <format type="color" field="Prioritized Risk Score">
+          <colorPalette type="list">[#1B263B,#00B4D8,#FFD166,#F77F00,#D62828]</colorPalette>
+          <scale type="threshold">10,50,150,300</scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>
