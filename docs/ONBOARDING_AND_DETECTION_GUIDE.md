@@ -75,10 +75,10 @@ crowdstrike:process,CrowdStrike Falcon EDR,host,Endpoint,true,Endpoint process e
 Use the built-in detection CLI to generate a new rule specification:
 
 ```powershell
-python -m execution.detections --scaffold RBA-013 --title "Suspicious PowerShell Download Cradle" --mitre T1059.001 --tactic "Execution"
+python -m execution.detections --scaffold RBA-018 --title "Suspicious PowerShell Download Cradle" --mitre T1059.001 --tactic "Execution"
 ```
 
-This creates `detections/RBA-013.yml` with pre-populated schema attributes.
+This creates `detections/RBA-018.yml` with pre-populated schema attributes.
 
 ### 3.2 Defining the Predicate Macro
 
@@ -88,14 +88,14 @@ Add the detection condition in `splunk_app/rba_siem/default/macros.conf`:
 [cond_rba_013]
 definition = (in(norm_event_id, "1", "4688") AND match(_img, "/powershell\.exe$") AND match(_cmd, "(downloadstring|frombase64string|invoke-webrequest)"))
 iseval = 0
-description = RBA-013 T1059.001 PowerShell Web Download Cradle execution predicate.
+description = RBA-018 T1059.001 PowerShell Web Download Cradle execution predicate.
 ```
 
 ### 3.3 Registering the Severity Profile
 
 Add the rule row to `splunk_app/rba_siem/lookups/detection_severity.csv`:
 ```csv
-RBA-013,T1059.001,PowerShell Web Download Cradle,Execution,Active Foothold,Indicator,24,0.30,12,PowerShell cradle downloading remote scripts
+RBA-018,T1059.001,PowerShell Web Download Cradle,Execution,Active Foothold,Indicator,24,0.30,12,PowerShell cradle downloading remote scripts
 ```
 
 ### 3.4 Validating Zero Configuration Drift

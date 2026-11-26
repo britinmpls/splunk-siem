@@ -11,6 +11,11 @@ RBA-009,T1021.003,Distributed Component Object Model Lateral Movement,Lateral Mo
 RBA-010,T1021.006,Windows Remote Management Lateral Movement,Lateral Movement,Lateral Propagation,Indicator,32,0.45,24,Lateral command execution via Windows Remote Management service
 RBA-011,T1580,Cloud Infrastructure Discovery,Discovery,Reconnaissance,Indicator,18,0.15,8,Reconnaissance and enumeration of cloud resources instances buckets or configurations
 RBA-012,T1486,Data Encrypted for Impact,Impact,Critical Impact,High-Impact,60,1.00,72,Encryption of system data or destruction of recovery shadow copies for extortion
+RBA-013,T1053.003,Linux Persistence and Reverse Shell Execution,Persistence,Active Foothold,High-Impact,38,0.75,36,Unauthorized Linux cron systemd SSH key LD_PRELOAD persistence or reverse shell execution
+RBA-014,T1528,Azure Entra ID OAuth Consent and Federation Tampering,Credential Access,Active Foothold,High-Impact,42,0.80,36,Suspicious Azure Entra ID OAuth app consent grant federation modification or M365 mailbox rule abuse
+RBA-015,T1190,WAF and Web Gateway Exploit Payload Detection,Initial Access,Initial Compromise,High-Impact,34,0.60,24,WAF or reverse proxy detection of web exploit payloads SSRF SQLi buffer overflow or IPS block alerts
+RBA-016,T1071.004,DNS Tunneling Encoded Subdomain and DGA C2 Activity,Command and Control,Active Foothold,Indicator,30,0.55,24,High-entropy or overlong encoded DNS subdomain tunneling suspicious C2 staging domains or NXDOMAIN DGA probing
+RBA-017,T1071,Firewall C2 Port Egress and Unauthorized External Protocol Exposure,Command and Control,Lateral Propagation,Indicator,28,0.50,24,Firewall or network flow detection of external SMB RDP C2 port exposure intrusion alerts or lateral deny bursts
 RBA-A01,T1499,Entity Event Volume Anomaly,Behavioral Anomaly,Reconnaissance,Indicator,16,0.25,12,Robust Median-MAD hourly event volume surge exceeding peer group baseline
 RBA-A02,T1204.002,Rare Process Execution on Host,Behavioral Anomaly,Reconnaissance,Indicator,22,0.35,24,Execution of previously unseen or statistically rare binary image on host
 RBA-A03,T1078,Rare Network Source for User,Behavioral Anomaly,Reconnaissance,Indicator,20,0.30,18,User account activity originating from a new or statistically rare network source

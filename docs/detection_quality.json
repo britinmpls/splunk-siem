@@ -1,16 +1,16 @@
 {
-  "generated_at_utc": "2026-11-26T04:34:24Z",
+  "generated_at_utc": "2026-11-26T05:25:28Z",
   "summary": {
-    "total_rules_evaluated": 16,
-    "ttp_rules_with_ground_truth": 12,
+    "total_rules_evaluated": 21,
+    "ttp_rules_with_ground_truth": 17,
     "total_telemetry_datasets": 292,
     "total_mitre_technique_datasets": 291,
-    "datasets_with_risk_events": 85,
-    "overall_dataset_coverage": 0.2911,
-    "mitre_technique_coverage": 0.2887,
-    "ttp_macro_precision": 0.2848,
-    "ttp_macro_recall": 0.6194,
-    "ttp_macro_f1": 0.3018
+    "datasets_with_risk_events": 101,
+    "overall_dataset_coverage": 0.3459,
+    "mitre_technique_coverage": 0.3436,
+    "ttp_macro_precision": 0.3506,
+    "ttp_macro_recall": 0.6487,
+    "ttp_macro_f1": 0.369
   },
   "rules": [
     {
@@ -263,15 +263,15 @@
         "T1548*"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 102,
-      "tp_dataset_events": 10,
+      "total_risk_events": 104,
+      "tp_dataset_events": 12,
       "off_dataset_events": 92,
       "target_datasets_in_data": 4,
       "matched_target_datasets": 2,
       "distinct_datasets_triggered": 11,
-      "precision": 0.098,
+      "precision": 0.1154,
       "recall": 0.5,
-      "f1": 0.1639,
+      "f1": 0.1875,
       "matched_dataset_list": [
         "T1548.002",
         "T1548.003"
@@ -285,49 +285,49 @@
           "source_dataset": "T1053.003",
           "events": 37,
           "distinct_entities": 2,
-          "share_of_rule_events": 0.3627
+          "share_of_rule_events": 0.3558
         },
         {
           "source_dataset": "T1489",
           "events": 28,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.2745
+          "share_of_rule_events": 0.2692
         },
         {
           "source_dataset": "attack_range",
           "events": 9,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.0882
+          "share_of_rule_events": 0.0865
         },
         {
           "source_dataset": "T1485",
           "events": 6,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.0588
+          "share_of_rule_events": 0.0577
         },
         {
           "source_dataset": "T1564.001",
           "events": 5,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.049
+          "share_of_rule_events": 0.0481
         },
         {
           "source_dataset": "T1037.002",
           "events": 3,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.0294
+          "share_of_rule_events": 0.0288
         },
         {
           "source_dataset": "T1016",
           "events": 2,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.0196
+          "share_of_rule_events": 0.0192
         },
         {
           "source_dataset": "T1070",
           "events": 1,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.0098
+          "share_of_rule_events": 0.0096
         }
       ]
     },
@@ -547,15 +547,15 @@
         "T1136*"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 106,
-      "tp_dataset_events": 43,
-      "off_dataset_events": 63,
+      "total_risk_events": 158,
+      "tp_dataset_events": 93,
+      "off_dataset_events": 65,
       "target_datasets_in_data": 10,
       "matched_target_datasets": 4,
-      "distinct_datasets_triggered": 9,
-      "precision": 0.4057,
+      "distinct_datasets_triggered": 10,
+      "precision": 0.5886,
       "recall": 0.4,
-      "f1": 0.4028,
+      "f1": 0.4763,
       "matched_dataset_list": [
         "T1098",
         "T1098.003",
@@ -575,31 +575,37 @@
           "source_dataset": "T1110",
           "events": 20,
           "distinct_entities": 2,
-          "share_of_rule_events": 0.1887
+          "share_of_rule_events": 0.1266
         },
         {
           "source_dataset": "T1114",
           "events": 20,
           "distinct_entities": 2,
-          "share_of_rule_events": 0.1887
+          "share_of_rule_events": 0.1266
         },
         {
           "source_dataset": "T1556",
           "events": 20,
           "distinct_entities": 2,
-          "share_of_rule_events": 0.1887
+          "share_of_rule_events": 0.1266
         },
         {
           "source_dataset": "T1078",
           "events": 2,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.0189
+          "share_of_rule_events": 0.0127
+        },
+        {
+          "source_dataset": "T1528",
+          "events": 2,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0127
         },
         {
           "source_dataset": "T1078.002",
           "events": 1,
           "distinct_entities": 1,
-          "share_of_rule_events": 0.0094
+          "share_of_rule_events": 0.0063
         }
       ]
     },
@@ -802,6 +808,314 @@
           "events": 84,
           "distinct_entities": 1,
           "share_of_rule_events": 1.0
+        }
+      ]
+    },
+    {
+      "rule_id": "RBA-013",
+      "name": "RBA - RBA-013 Linux Persistence and Reverse Shell Execution",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1053.003",
+        "T1543.002",
+        "T1098.004",
+        "T1574.006",
+        "T1059.004"
+      ],
+      "ground_truth_patterns": [
+        "T1053.003",
+        "T1543.002",
+        "T1098.004",
+        "T1574.006"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 108,
+      "tp_dataset_events": 57,
+      "off_dataset_events": 51,
+      "target_datasets_in_data": 4,
+      "matched_target_datasets": 4,
+      "distinct_datasets_triggered": 7,
+      "precision": 0.5278,
+      "recall": 1.0,
+      "f1": 0.6909,
+      "matched_dataset_list": [
+        "T1053.003",
+        "T1098.004",
+        "T1543.002",
+        "T1574.006"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1548.003",
+          "events": 36,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.3333
+        },
+        {
+          "source_dataset": "T1489",
+          "events": 8,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0741
+        },
+        {
+          "source_dataset": "T1562.012",
+          "events": 7,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0648
+        }
+      ]
+    },
+    {
+      "rule_id": "RBA-014",
+      "name": "RBA - RBA-014 Azure Entra ID OAuth Consent and Federation Tampering",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1528",
+        "T1098.001",
+        "T1098.003",
+        "T1484.002",
+        "T1556"
+      ],
+      "ground_truth_patterns": [
+        "T1528",
+        "T1098.001",
+        "T1098.003",
+        "T1484.002",
+        "T1556*",
+        "T1561.001"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 103,
+      "tp_dataset_events": 59,
+      "off_dataset_events": 44,
+      "target_datasets_in_data": 9,
+      "matched_target_datasets": 6,
+      "distinct_datasets_triggered": 12,
+      "precision": 0.5728,
+      "recall": 0.6667,
+      "f1": 0.6162,
+      "matched_dataset_list": [
+        "T1098.001",
+        "T1098.003",
+        "T1484.002",
+        "T1528",
+        "T1556",
+        "T1561.001"
+      ],
+      "missed_dataset_list": [
+        "T1556.001",
+        "T1556.002",
+        "T1556.006"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1110",
+          "events": 16,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.1553
+        },
+        {
+          "source_dataset": "T1114",
+          "events": 16,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.1553
+        },
+        {
+          "source_dataset": "T1098.002",
+          "events": 5,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.0485
+        },
+        {
+          "source_dataset": "T1114.003",
+          "events": 5,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0485
+        },
+        {
+          "source_dataset": "T1136.003",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0097
+        },
+        {
+          "source_dataset": "T1564.008",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0097
+        }
+      ]
+    },
+    {
+      "rule_id": "RBA-015",
+      "name": "RBA - RBA-015 WAF and Web Gateway Exploit Payload Detection",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1190",
+        "T1595.002",
+        "T1212"
+      ],
+      "ground_truth_patterns": [
+        "T1190",
+        "T1212",
+        "T1595*"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 82,
+      "tp_dataset_events": 17,
+      "off_dataset_events": 65,
+      "target_datasets_in_data": 4,
+      "matched_target_datasets": 2,
+      "distinct_datasets_triggered": 5,
+      "precision": 0.2073,
+      "recall": 0.5,
+      "f1": 0.2931,
+      "matched_dataset_list": [
+        "T1190",
+        "T1212"
+      ],
+      "missed_dataset_list": [
+        "T1595",
+        "T1595.001"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1059.003\nlab",
+          "events": 63,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.7683
+        },
+        {
+          "source_dataset": "T1059.003",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0122
+        },
+        {
+          "source_dataset": "T1059.003\n10.3.10.249",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0122
+        }
+      ]
+    },
+    {
+      "rule_id": "RBA-016",
+      "name": "RBA - RBA-016 DNS Tunneling Encoded Subdomain and DGA C2 Activity",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1071.004",
+        "T1568.002",
+        "T1048.003"
+      ],
+      "ground_truth_patterns": [
+        "T1071.004",
+        "T1568*"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 20,
+      "tp_dataset_events": 5,
+      "off_dataset_events": 15,
+      "target_datasets_in_data": 1,
+      "matched_target_datasets": 1,
+      "distinct_datasets_triggered": 6,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "matched_dataset_list": [
+        "T1071.004"
+      ],
+      "missed_dataset_list": [],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "attack_range",
+          "events": 11,
+          "distinct_entities": 3,
+          "share_of_rule_events": 0.55
+        },
+        {
+          "source_dataset": "T1016.001",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.05
+        },
+        {
+          "source_dataset": "T1119",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.05
+        },
+        {
+          "source_dataset": "T1547.010",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.05
+        },
+        {
+          "source_dataset": "T1558.003",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.05
+        }
+      ]
+    },
+    {
+      "rule_id": "RBA-017",
+      "name": "RBA - RBA-017 Firewall C2 Port Egress and Unauthorized External Protocol Exposure",
+      "type": "TTP",
+      "mitre_attack_technique": [
+        "T1071",
+        "T1046",
+        "T1571",
+        "T1021.001",
+        "T1048"
+      ],
+      "ground_truth_patterns": [
+        "T1071*",
+        "T1021.001",
+        "T1048",
+        "T1046"
+      ],
+      "is_behavioral_broad": false,
+      "total_risk_events": 28,
+      "tp_dataset_events": 22,
+      "off_dataset_events": 6,
+      "target_datasets_in_data": 7,
+      "matched_target_datasets": 3,
+      "distinct_datasets_triggered": 6,
+      "precision": 0.7857,
+      "recall": 0.4286,
+      "f1": 0.5546,
+      "matched_dataset_list": [
+        "T1021.001",
+        "T1048",
+        "T1071.002"
+      ],
+      "missed_dataset_list": [
+        "T1046",
+        "T1071",
+        "T1071.001",
+        "T1071.004"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1190",
+          "events": 3,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.1071
+        },
+        {
+          "source_dataset": "attack_range",
+          "events": 2,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0714
+        },
+        {
+          "source_dataset": "T1059.003",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0357
         }
       ]
     },
@@ -1537,6 +1851,11 @@
       "events": 71
     },
     {
+      "rule_id": "RBA-015",
+      "source_dataset": "T1059.003\nlab",
+      "events": 63
+    },
+    {
       "rule_id": "RBA-001",
       "source_dataset": "T1136.001",
       "events": 44
@@ -1555,6 +1874,11 @@
       "rule_id": "RBA-004",
       "source_dataset": "T1053.003",
       "events": 37
+    },
+    {
+      "rule_id": "RBA-013",
+      "source_dataset": "T1548.003",
+      "events": 36
     },
     {
       "rule_id": "RBA-010",
@@ -1590,16 +1914,6 @@
       "rule_id": "RBA-007",
       "source_dataset": "T1078",
       "events": 26
-    },
-    {
-      "rule_id": "RBA-009",
-      "source_dataset": "T1048.003",
-      "events": 24
-    },
-    {
-      "rule_id": "RBA-002",
-      "source_dataset": "T1546.008",
-      "events": 23
     }
   ]
 }

@@ -1,15 +1,37 @@
 sourcetype_pattern,vendor_product,entity_field_preference,event_category,enabled,notes
-XmlWinEventLog*,Microsoft Windows Event Log,host,Endpoint,true,Windows Security System and Application XML event logs
+XmlWinEventLog*,Microsoft Windows Event Log,host,Endpoint,true,Windows Security System Application and Sysmon EventID 1-22 XML logs
 WinEventLog*,Microsoft Windows Event Log,host,Endpoint,true,Classic Windows Security and System event logs
-sysmon*,Microsoft Sysmon,host,Endpoint,true,Advanced system monitoring process execution and network connections
-aws:cloudtrail*,Amazon Web Services CloudTrail,user,Cloud,true,AWS API and administrative management activity
-azure:*,Microsoft Entra ID / Azure Monitor,user,Cloud,true,Azure audit sign-in and security management activity
-o365:*,Microsoft 365 Management Activity,user,SaaS,true,M365 audit Exchange SharePoint and OneDrive operations
-okta:*,Okta Identity Cloud,user,Identity,true,Single sign-on authentication and directory audit events
-auditd*,Linux Audit Daemon,host,Endpoint,true,Linux kernel process execution system call and file monitoring
+sysmon:linux*,Microsoft Sysmon for Linux,host,Endpoint,true,Linux process execution file creation and network telemetry
+sysmon*,Microsoft Sysmon,host,Endpoint,true,Advanced system monitoring process execution DNS and network connections
+auditd*,Linux Audit Daemon,host,Endpoint,true,Linux kernel process execution system call cron and SSH file monitoring
 linux_secure*,Linux Syslog / Secure,host,Endpoint,true,Linux PAM SSH authentication and privilege elevation logs
-zeek:*,Zeek Network Security Monitor,host,Network,true,Connection HTTP DNS and TLS network protocol metadata
-suricata*,Suricata Network IDS,host,Network,true,Network intrusion detection alerts and protocol logs
-cisco:*,Cisco Network / Security,host,Network,true,Firewall ASA and VPN gateway authentication connections
-pan:*,Palo Alto Networks Next-Gen Firewall,host,Network,true,Firewall traffic threat and GlobalProtect VPN telemetry
+osquery*,Osquery Endpoint Telemetry,host,Endpoint,true,Cross-platform Linux and macOS endpoint process and socket queries
+aws:cloudtrail*,Amazon Web Services CloudTrail,user,Cloud,true,AWS API and administrative management activity
+azure:*,Microsoft Entra ID / Azure Monitor,user,Cloud,true,Azure Activity Entra ID sign-in audit OAuth and resource logs
+mscs:azure*,Microsoft Cloud Services Azure Add-on,user,Cloud,true,Azure Resource Manager audit and security diagnostics
+o365:*,Microsoft 365 Management Activity,user,SaaS,true,M365 Entra ID Exchange SharePoint and OAuth consent operations
+okta*,Okta Identity Cloud,user,Identity,true,Single sign-on authentication and directory audit events
+aws:waf*,AWS Web Application Firewall,host,WAF,true,AWS WAF rule evaluations SQLi XSS SSRF blocks and allowlisted requests
+cloudflare:*,Cloudflare WAF / Edge HTTP,host,WAF,true,Cloudflare WAF security events bot scores and edge HTTP telemetry
+akamai:*,Akamai Kona Site Defender WAF,host,WAF,true,Akamai edge WAF attack payload and rate-control telemetry
+imperva:*,Imperva SecureSphere / Cloud WAF,host,WAF,true,Imperva WAF web attack alerts and violation signatures
+f5:asm*,F5 BIG-IP Advanced WAF (ASM),host,WAF,true,F5 ASM application security violation and exploit logs
+modsecurity*,ModSecurity Web Application Firewall,host,WAF,true,OWASP Core Rule Set web application firewall audit events
+nginx:*,NGINX Web / Reverse Proxy,host,WAF,true,NGINX and NGINX Plus reverse proxy HTTP access and error telemetry
+apache:*,Apache HTTP Server,host,WAF,true,Apache web server access and security error logs
+zeek:dns*,Zeek DNS Monitor,host,DNS,true,Zeek DNS query response record type and rcode telemetry
+stream:dns*,Splunk Stream DNS,host,DNS,true,Wire-data DNS queries subdomain length and NXDOMAIN responses
+infoblox:*,Infoblox DDI DNS,host,DNS,true,Enterprise DNS resolver queries RPZ hits and responses
+bind:*,ISC BIND DNS Server,host,DNS,true,Authoritative and recursive DNS query logs
+aws:route53*,AWS Route 53 Resolver DNS,host,DNS,true,Cloud VPC DNS query and response telemetry
+cisco:umbrella*,Cisco Umbrella Secure DNS,user,DNS,true,Cloud recursive DNS security blocks and domain lookups
+zeek:*,Zeek Network Security Monitor,host,Network,true,Connection HTTP TLS and protocol metadata
+bro:*,Zeek / Bro Network Flow JSON,host,Firewall,true,Network connection flow bytes ports and TCP state logs
+suricata*,Suricata Network IDS / IPS / DNS / HTTP,host,Firewall,true,Network IDS alerts HTTP requests TLS and DNS wire telemetry
+pan:*,Palo Alto Networks Next-Gen Firewall,host,Firewall,true,Firewall traffic threat URL filtering and GlobalProtect logs
+cisco:cloud_security:firewall*,Cisco Secure Firewall Cloud Defense,user,Firewall,true,Cloud firewall allow deny flow and external protocol logs
+cisco:sfw:*,Cisco Secure Firewall Firepower eStreamer,host,Firewall,true,Firepower intrusion prevention and firewall policy events
+cisco:*,Cisco ASA / Network Security,host,Firewall,true,Cisco ASA firewall ACL deny permit and VPN telemetry
+fortigate*,Fortinet FortiGate Next-Gen Firewall,host,Firewall,true,FortiGate traffic UTMIPS and egress firewall logs
+aws:vpc:flowlogs*,AWS VPC Flow Logs,host,Firewall,true,Cloud network interface accept and reject flow records
 *,Generic Log Source,host,General,true,Default fallback mapping for enterprise log ingestion

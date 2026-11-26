@@ -24,22 +24,22 @@ A dataset-agnostic, zero-dependency **Risk-Based Alerting (RBA) SIEM** built for
 
 Traditional SIEM rule sets generate severe alert fatigue by paging analysts on isolated low-context signature hits while missing slow, multi-stage intrusions. `rba_siem` decouples **detection** from **alerting**:
 
-- Individual **TTP rules (`RBA-001`–`RBA-012`)** and **behavioral anomaly detectors (`RBA-A01`–`RBA-A04`)** never page the SOC directly; they write enriched, entity-normalized risk observations into `index=risk`.
+- Individual **TTP rules (`RBA-001`–`RBA-017`)** and **behavioral anomaly detectors (`RBA-A01`–`RBA-A04`)** never page the SOC directly; they write enriched, entity-normalized risk observations into `index=risk`.
 - Scheduled **Notable Correlation Searches** aggregate `index=risk` across MITRE ATT&CK tactics and kill-chain phases, elevating an entity (`risk_object`) only when cumulative, temporally decayed, multi-tactic evidence crosses high-confidence thresholds.
 - **Zero external Splunk Add-ons or Python packages required**: runs on vanilla Splunk Enterprise (including Splunk Free License on Docker) and Python 3.10+ standard library.
 
 ```mermaid
 flowchart LR
     subgraph Sources["Enterprise Telemetry Sources"]
-      S1["Sysmon / Windows EventLog"]
-      S2["AWS CloudTrail / Azure / M365 / Okta"]
-      S3["Linux Auditd / Syslog"]
-      S4["Zeek / Suricata / Firewall"]
+      S1["Windows & Linux Endpoints (Sysmon / EventLog / Auditd)"]
+      S2["Azure Entra ID / AWS CloudTrail / M365 / Okta"]
+      S3["WAF & Reverse Proxy (AWS / Cloudflare / NGINX)"]
+      S4["DNS & Next-Gen Firewall (Zeek / Suricata / PAN / Cisco)"]
     end
 
     Sources --> Base["rba_telemetry_base (Configurable Source Index)"]
     Base --> Norm["normalize_telemetry & resolve_entity (CIM + Raw)"]
-    Norm --> TTP["12 TTP Detections (RBA-001 .. RBA-012)"]
+    Norm --> TTP["17 TTP Detections (RBA-001 .. RBA-017)"]
     Norm --> BaseModels["Median/MAD Baselines & 4 Anomaly Rules (RBA-A01 .. RBA-A04)"]
     TTP --> RiskIdx[("index=risk Scored Observations")]
     BaseModels --> RiskIdx
@@ -90,22 +90,27 @@ $$
 
 ## 3. Detection & Correlation Catalog
 
-### 3.1 Core TTP Detections (`RBA-001` – `RBA-012`)
+### 3.1 Core TTP Detections (`RBA-001` – `RBA-017`)
 
-| Rule ID | MITRE ID | Detection Title | MITRE Tactic | Kill-Chain Phase | Signal Type | Base Severity | Half-Life |
-| :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `RBA-001` | `T1190` | Exploit Public-Facing Application | Initial Access | Initial Compromise | Indicator | 28 | 24h |
-| `RBA-002` | `T1059.003` | Command and Scripting Interpreter: Windows Command Shell | Execution | Active Foothold | Indicator | 20 | 12h |
-| `RBA-003` | `T1003` | OS Credential Dumping | Credential Access | Active Foothold | High-Impact | 48 | 48h |
-| `RBA-004` | `T1548.003` | Sudo and Sudo Caching Abuse | Privilege Escalation | Active Foothold | High-Impact | 36 | 24h |
-| `RBA-005` | `T1562.007` | Disable Cloud Security Controls | Defense Evasion | Active Foothold | High-Impact | 42 | 36h |
-| `RBA-006` | `T1112` | Modify Registry | Defense Evasion | Active Foothold | High-Impact | 30 | 24h |
-| `RBA-007` | `T1110` / `T1621` | Brute Force & MFA Fatigue | Credential Access | Reconnaissance | Indicator | 22 | 12h |
-| `RBA-008` | `T1098` / `T1136` | Account Manipulation | Persistence | Active Foothold | High-Impact | 38 | 48h |
-| `RBA-009` | `T1021.003` | Distributed Component Object Model Lateral Movement | Lateral Movement | Lateral Propagation | Indicator | 34 | 24h |
-| `RBA-010` | `T1021.006` | Windows Remote Management Lateral Movement | Lateral Movement | Lateral Propagation | Indicator | 32 | 24h |
-| `RBA-011` | `T1580` / `T1526` | Cloud Infrastructure Discovery | Discovery | Reconnaissance | Indicator | 18 | 8h |
-| `RBA-012` | `T1486` / `T1490` | Data Encrypted for Impact | Impact | Critical Impact | High-Impact | 60 | 72h |
+| Rule ID | Domain | MITRE ID | Detection Title | MITRE Tactic | Kill-Chain Phase | Signal Type | Base Severity | Half-Life |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
+| `RBA-001` | WAF / Web | `T1190` | Exploit Public-Facing Application | Initial Access | Initial Compromise | Indicator | 28 | 24h |
+| `RBA-002` | Windows | `T1059.003` | Command and Scripting Interpreter: Windows Command Shell | Execution | Active Foothold | Indicator | 20 | 12h |
+| `RBA-003` | Windows | `T1003` | OS Credential Dumping | Credential Access | Active Foothold | High-Impact | 48 | 48h |
+| `RBA-004` | Linux | `T1548.003` | Sudo and Sudo Caching Abuse | Privilege Escalation | Active Foothold | High-Impact | 36 | 24h |
+| `RBA-005` | Cloud (AWS/Azure) | `T1562.007` | Disable Cloud Security Controls | Defense Evasion | Active Foothold | High-Impact | 42 | 36h |
+| `RBA-006` | Windows | `T1112` | Modify Registry | Defense Evasion | Active Foothold | High-Impact | 30 | 24h |
+| `RBA-007` | Identity / Linux / Azure | `T1110` / `T1621` | Brute Force & MFA Fatigue | Credential Access | Reconnaissance | Indicator | 22 | 12h |
+| `RBA-008` | Windows / Linux / Azure | `T1098` / `T1136` | Account Manipulation | Persistence | Active Foothold | High-Impact | 38 | 48h |
+| `RBA-009` | Windows / Network | `T1021.003` | Distributed Component Object Model Lateral Movement | Lateral Movement | Lateral Propagation | Indicator | 34 | 24h |
+| `RBA-010` | Windows / Network | `T1021.006` | Windows Remote Management Lateral Movement | Lateral Movement | Lateral Propagation | Indicator | 32 | 24h |
+| `RBA-011` | Cloud (AWS/Azure) | `T1580` / `T1526` | Cloud Infrastructure Discovery | Discovery | Reconnaissance | Indicator | 18 | 8h |
+| `RBA-012` | Windows | `T1486` / `T1490` | Data Encrypted for Impact | Impact | Critical Impact | High-Impact | 60 | 72h |
+| `RBA-013` | Linux | `T1053.003` | Linux Persistence and Reverse Shell Execution | Persistence | Active Foothold | High-Impact | 38 | 36h |
+| `RBA-014` | Azure / M365 | `T1528` | Azure Entra ID OAuth Consent and Federation Tampering | Credential Access | Active Foothold | High-Impact | 42 | 36h |
+| `RBA-015` | WAF / Web Proxy | `T1190` / `T1595.002` | WAF and Web Gateway Exploit Payload Detection | Initial Access | Initial Compromise | High-Impact | 34 | 24h |
+| `RBA-016` | DNS | `T1071.004` / `T1568` | DNS Tunneling Encoded Subdomain and DGA C2 Activity | Command and Control | Active Foothold | Indicator | 30 | 24h |
+| `RBA-017` | Firewall / Network | `T1071` / `T1046` | Firewall C2 Port Egress and Unauthorized External Protocol Exposure | Command and Control | Lateral Propagation | Indicator | 28 | 24h |
 
 ### 3.2 Behavioral Anomaly Detections (`RBA-A01` – `RBA-A04`)
 
@@ -230,14 +235,14 @@ All detections follow a strict **Detection-as-Code** workflow validated against 
 
 1. **Scaffold the Detection Manifest**:
    ```powershell
-   python -m execution.detections --scaffold RBA-013 --title "Suspicious PowerShell Download Cradle" --mitre T1059.001 --tactic "Execution"
+   python -m execution.detections --scaffold RBA-018 --title "Suspicious PowerShell Download Cradle" --mitre T1059.001 --tactic "Execution"
    ```
-   Generates `detections/RBA-013.yml` and updates `splunk_app/rba_siem/lookups/rule_ground_truth.csv`.
+   Generates `detections/RBA-018.yml` and updates `splunk_app/rba_siem/lookups/rule_ground_truth.csv`.
 
 2. **Add the Predicate Macro & Saved Search**:
-   - Define `[cond_rba_013]` in `splunk_app/rba_siem/default/macros.conf` (and append `if(`cond_rba_013`, "RBA-013", null())` to `[evaluate_all_rba_detections]` and `[evaluate_incremental_rba_detections]`).
-   - Add `[RBA - RBA-013 Suspicious PowerShell Download Cradle]` to `splunk_app/rba_siem/default/savedsearches.conf`.
-   - Add the severity row for `RBA-013` to `splunk_app/rba_siem/lookups/detection_severity.csv`.
+   - Define `[cond_rba_013]` in `splunk_app/rba_siem/default/macros.conf` (and append `if(`cond_rba_013`, "RBA-018", null())` to `[evaluate_all_rba_detections]` and `[evaluate_incremental_rba_detections]`).
+   - Add `[RBA - RBA-018 Suspicious PowerShell Download Cradle]` to `splunk_app/rba_siem/default/savedsearches.conf`.
+   - Add the severity row for `RBA-018` to `splunk_app/rba_siem/lookups/detection_severity.csv`.
 
 3. **Validate Zero Drift & Package**:
    ```powershell
@@ -281,7 +286,7 @@ Connect AI assistants safely using [`docs/mcp_config_example.json`](docs/mcp_con
 Splunk_siem/
 ├── docker-compose.yml                      # Local Splunk Enterprise stack
 ├── .env.example                            # Connection & SPLUNK_SOURCE_INDEX template
-├── detections/                             # 16 Detection-as-Code YAML manifests (RBA-001..012, RBA-A01..A04)
+├── detections/                             # 21 Detection-as-Code YAML manifests (RBA-001..017, RBA-A01..A04)
 ├── docs/
 │   ├── RBA_ARCHITECTURE.md                 # Signal Fidelity, Multi-Tactic Escalation & Decay math spec
 │   ├── BASELINE_ANOMALY_SPEC.md            # Median/MAD, Empirical Bayes & EWMA anomaly spec

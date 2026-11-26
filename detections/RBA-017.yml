@@ -1,0 +1,35 @@
+name: "RBA - RBA-017 Firewall C2 Port Egress and Unauthorized External Protocol Exposure"
+id: RBA-017
+version: 1
+status: production
+type: TTP
+description: "Firewall or network flow detection of external SMB RDP C2 port exposure intrusion alerts or lateral deny bursts"
+mitre_attack_technique:
+  - T1071
+  - T1046
+  - T1571
+  - T1021.001
+  - T1048
+data_source:
+  - "Palo Alto pan:traffic"
+  - "Cisco Cloud / ASA / Firepower Firewall"
+  - "FortiGate Traffic"
+  - "Zeek / Bro Conn"
+  - "AWS VPC Flow Logs"
+search: "`rba_telemetry_base` | `normalize_telemetry` | where `cond_rba_017` | `resolve_entity` | `calculate_rba_score(\"RBA-017\")` | fields - _raw | collect index=risk marker=\"source_app=rba_siem,rule=RBA-017\""
+risk_score:
+  mitre_tactic: "Command and Control"
+  kill_chain_phase: "Lateral Propagation"
+  signal_type: Indicator
+  base_severity: 28
+  impact_weight: 0.5
+  decay_halflife_hrs: 24
+ground_truth_cohorts:
+  - "T1071*"
+  - T1021.001
+  - T1048
+  - T1046
+tests:
+  - name: "Firewall external SMB/RDP exposure, C2 port egress, and network intrusion blocks"
+    attack_data_cohort: T1071.002
+    expected_fire: true

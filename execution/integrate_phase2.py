@@ -132,13 +132,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
 
         existing_ttp = client.run_oneshot_search(
-            'search index=risk rule_id="RBA-0*" | stats count as c',
+            'search `risk_data_base` rule_id="RBA-0*" | stats count as c dc(rule_id) as dc_r',
             earliest="0",
             latest="now",
             app="rba_siem",
         )
         ttp_count = int((existing_ttp[0] if existing_ttp else {}).get("c", 0) or 0)
-        if ttp_count == 0:
+        ttp_rules = int((existing_ttp[0] if existing_ttp else {}).get("dc_r", 0) or 0)
+        if ttp_count == 0 or ttp_rules < 17:
             bf_job = client.run_search_job(
                 '| savedsearch "RBA - Master Historical Backfill to Risk Index"',
                 earliest="0",
@@ -147,9 +148,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 max_wait_sec=600.0,
                 max_results=50,
             )
-            print(f"[3/9 backfill] Backfilled RBA-001..RBA-012 ({bf_job['run_duration']:.2f}s)")
+            print(f"[3/9 backfill] Backfilled RBA-001..RBA-017 ({bf_job['run_duration']:.2f}s)")
         else:
-            print(f"[3/9 backfill] RBA-001..RBA-012 already populated ({ttp_count:,} events)")
+            print(f"[3/9 backfill] RBA-001..RBA-017 already populated ({ttp_count:,} events, {ttp_rules} rules)")
 
         b_job = client.run_search_job(
             '| savedsearch "RBA - Baseline Model Build"',

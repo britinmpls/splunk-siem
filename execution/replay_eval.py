@@ -258,7 +258,11 @@ def render_quality_markdown(report: Mapping[str, Any]) -> str:
         ]
     )
     for item in report.get("top_cross_dataset_triggers", []):
-        dataset = item["source_dataset"]
+        dataset = " / ".join(
+            part.strip()
+            for part in str(item["source_dataset"]).replace("\r", "").split("\n")
+            if part.strip()
+        )
         note = (
             "Unlabeled composite replay host (`attack_range`)"
             if dataset.lower() == "attack_range"
