@@ -73,7 +73,7 @@ with standard weighting coefficients $w_I = 0.50$, $w_H = 1.00$, and $w_T = 1.20
 Each matched event is scored and recorded to `index=risk` using:
 
 $$
-R_e = \max\big(1.00, \operatorname{round}(V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{suppress}} \cdot (1 + 0.5 \cdot w_{\text{impact}}) - T, 2)\big)
+R_e = \max\big(1.00, \text{round}(V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{suppress}} \cdot (1 + 0.5 \cdot w_{\text{impact}}) - T, 2)\big)
 $$
 
 where $M_{\text{asset}} \in [1.0, 2.2]$ reflects asset criticality from `asset_criticality.csv` and $\gamma_{\text{suppress}} \in [0.25, 1.0]$ reflects control suppression from `control_suppressions.csv`.
@@ -99,7 +99,7 @@ $$
 R_e(t_{\text{ref}}) = R_e \cdot 2^{-\frac{\Delta t}{3600 \cdot t_{1/2}}}, \qquad \Delta t = \max(0, t_{\text{ref}} - t_e)
 $$
 
-- In streaming live deployments, $t_{\text{ref}} = \operatorname{now}()$.
+- In streaming live deployments, $t_{\text{ref}} = \text{now}()$.
 - In historical replay or dataset evaluation, $t_{\text{ref}}$ equals `max(_time)` across the evaluation cohort, providing time-shift invariance.
 
 ### 3.3 Logarithmic Alert-Storm Deduplication
@@ -135,7 +135,7 @@ $$
 When an entity $u$ (`src_entity`) moves laterally or propagates commands across distinct destination targets $v$ (`risk_object`), the **Lateral Movement Fan-Out Score** tracks secondary expansion:
 
 $$
-\operatorname{FanOut}(u) = \left|\left\{ v \in \mathcal{V} \setminus \{u\} : (u \to v) \in \mathcal{E}_{\text{lateral}} \right\}\right|
+\text{FanOut}(u) = \left|\left\{ v \in \mathcal{V} \setminus \{u\} : (u \to v) \in \mathcal{E}_{\text{lateral}} \right\}\right|
 $$
 
 - **$\text{FanOut} < 1.0$:** Isolated single-host activity.

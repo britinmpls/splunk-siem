@@ -59,7 +59,7 @@ Full mathematical derivations are documented in [`docs/RBA_ARCHITECTURE.md`](doc
    Combines rule base severity ($V_0$), impact weight ($w_I$), asset criticality multiplier ($M_{\text{asset}} \in [1.0, 2.2]$ from `asset_criticality.csv`), control suppression discount ($\gamma_{\text{ctrl}}$ and trust credit $T$ from `control_suppressions.csv`), and allowlist dampening ($\alpha_{\text{allow}}$) to compute `risk_score` ($R_{\text{event}}$):
 
 $$
-R_{\text{event}} = \max\Big(1.0, \operatorname{round}\big((V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{ctrl}} \cdot (1 + 0.5 w_I) - T) \cdot \alpha_{\text{allow}}, 2\big)\Big)
+R_{\text{event}} = \max\Big(1.0, \text{round}\big((V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{ctrl}} \cdot (1 + 0.5 w_I) - T) \cdot \alpha_{\text{allow}}, 2\big)\Big)
 $$
 
 2. **Signal Fidelity Index ($F \in [-1, +1]$)**

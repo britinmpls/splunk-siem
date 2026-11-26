@@ -25,17 +25,17 @@ Parametric metrics based on mean and standard deviation $(\mu, \sigma)$ are heav
 `rba_siem` utilizes the **Median Absolute Deviation (MAD)** robust scale estimator:
 
 $$
-\text{Median} = \operatorname{median}(X), \qquad \operatorname{MAD} = \operatorname{median}\big(|x_i - \operatorname{median}(X)|\big)
+\text{Median} = \text{median}(X), \qquad \text{MAD} = \text{median}\big(|x_i - \text{median}(X)|\big)
 $$
 
-Under normal distribution equivalents, the robust scale estimate is $\hat{\sigma}_{\text{robust}} = \operatorname{MAD} / 0.6745$. To prevent division by zero in discrete or low-volume environments where over 50% of intervals have identical event counts ($\text{MAD} = 0$), a positive scale floor is applied:
+Under normal distribution equivalents, the robust scale estimate is $\hat{\sigma}_{\text{robust}} = \text{MAD} / 0.6745$. To prevent division by zero in discrete or low-volume environments where over 50% of intervals have identical event counts ($\text{MAD} = 0$), a positive scale floor is applied:
 
 $$
 \epsilon_{\text{scale}} = \max\big(1.0, 0.10 \cdot (Q_{75} - Q_{25}), 0.05 \cdot \text{Median}\big)
 $$
 
 $$
-Z_{\text{robust}}(x) = \frac{0.6745 \cdot (x - m_{\text{eff}})}{\max(\operatorname{MAD}_{\text{eff}}, \epsilon_{\text{scale}})}
+Z_{\text{robust}}(x) = \frac{0.6745 \cdot (x - m_{\text{eff}})}{\max(\text{MAD}_{\text{eff}}, \epsilon_{\text{scale}})}
 $$
 
 ### 2.2 Peer-Group Shrinkage (Empirical Bayes)
@@ -47,7 +47,7 @@ $$
 $$
 
 $$
-m_{\text{eff}} = \alpha_e m_e + (1 - \alpha_e) m_{\text{peer}}, \qquad \operatorname{MAD}_{\text{eff}} = \alpha_e \operatorname{MAD}_e + (1 - \alpha_e) \operatorname{MAD}_{\text{peer}}
+m_{\text{eff}} = \alpha_e m_e + (1 - \alpha_e) m_{\text{peer}}, \qquad \text{MAD}_{\text{eff}} = \alpha_e \text{MAD}_e + (1 - \alpha_e) \text{MAD}_{\text{peer}}
 $$
 
 - **Cold Start ($n_e = 0$):** $\alpha_e = 0$; the entity is evaluated immediately against its asset category peer group.
