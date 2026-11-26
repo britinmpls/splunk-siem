@@ -22,14 +22,14 @@ Traditional SIEM architectures rely on static, binary alert thresholds. When app
 
 ```mermaid
 flowchart LR
-    A["Enterprise Telemetry<br/>`rba_telemetry_base`"] --> B["CIM & Universal Normalization<br/>`normalize_telemetry`"]
-    B --> C["Entity & Asset Context<br/>`resolve_entity`"]
-    C --> D["Risk Scoring Engine<br/>RBA-001..012, RBA-A01..A04"]
-    D --> E["Risk Observation Store<br/>index=risk"]
-    E --> F1["Notable 1: High-Fidelity Compromise<br/>Signal Fidelity Score F > 0.35"]
-    E --> F2["Notable 2: Multi-Tactic Escalation<br/>Kill-Chain Breadth + Temporal Decay"]
-    E --> F3["Notable 3: Lateral Movement Fan-Out<br/>Outbound Target Expansion"]
-    E --> F4["Notable 4: Early-Stage Reconnaissance<br/>Pre-Exploitation Probing Cluster"]
+    A["Enterprise Telemetry (rba_telemetry_base)"] --> B["CIM & Universal Normalization (normalize_telemetry)"]
+    B --> C["Entity & Asset Context (resolve_entity)"]
+    C --> D["Risk Scoring Engine (RBA-001..012, RBA-A01..A04)"]
+    D --> E[("Risk Observation Store (index=risk)")]
+    E --> F1["Notable 1: High-Fidelity Signal Co-Occurrence (F > 0.35)"]
+    E --> F2["Notable 2: Kill-Chain Multi-Tactic Escalation"]
+    E --> F3["Notable 3: Lateral Movement Fan-Out"]
+    E --> F4["Notable 4: Early Reconnaissance Cluster"]
 ```
 
 ---
