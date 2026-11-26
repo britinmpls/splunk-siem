@@ -1,6 +1,6 @@
 # RBA SIEM — Detection Quality & Replay Evaluation Report
 
-- **Generated**: `2026-11-25T16:37:30Z`
+- **Generated**: `2026-11-26T04:34:24Z`
 - **Total Rules Evaluated**: `16` (`12` TTP rules with labeled ground-truth datasets)
 - **Telemetry Datasets (`host`)**: `292` (`291` MITRE `Txxxx` technique datasets + composite hosts)
 - **Datasets Producing Risk Signals**: `85` (`29.11%` of all datasets)
@@ -10,8 +10,8 @@
 | Metric | Value | Interpretation |
 | :--- | ---: | :--- |
 | **Macro Recall (Ground-Truth Datasets)** | **`0.6194`** | Share of expected `Txxxx` attack datasets detected per rule |
-| **Macro Precision (Strict Dataset Label)** | **`0.2830`** | Share of rule hits occurring inside its headline `Txxxx` dataset |
-| **Macro F1 Score** | **`0.3009`** | Harmonic mean of strict-dataset precision & dataset recall |
+| **Macro Precision (Strict Dataset Label)** | **`0.2848`** | Share of rule hits occurring inside its headline `Txxxx` dataset |
+| **Macro F1 Score** | **`0.3018`** | Harmonic mean of strict-dataset precision & dataset recall |
 
 > **Methodological Note on Cross-Dataset Triggers**: In replay telemetry datasets, each dataset's outer `host` reflects only the *headline* MITRE technique under test, while the underlying telemetry captures full multi-step execution chains (e.g., shell setup, failed logons, registry modifications, or discovery calls inside lateral-movement or credential-access scenarios). Off-target hits therefore combine legitimate prerequisite TTP co-occurrence with true tuning candidates; both are reported transparently below.
 
@@ -25,7 +25,7 @@
 | `RBA-004` | TTP | `T1548.003, T1548` | `T1548*` | `102` | `10` | `2/4` | `0.0980` | `0.5000` | `0.1639` |
 | `RBA-005` | TTP | `T1562.007, T1562.008` | `T1562*` | `32` | `22` | `2/10` | `0.6875` | `0.2000` | `0.3099` |
 | `RBA-006` | TTP | `T1112` | `T1112` | `156` | `7` | `1/1` | `0.0449` | `1.0000` | `0.0859` |
-| `RBA-007` | TTP | `T1110, T1621` | `T1110*, T1621` | `1,081` | `743` | `4/6` | `0.6873` | `0.6667` | `0.6768` |
+| `RBA-007` | TTP | `T1110, T1621` | `T1110*, T1621` | `1,160` | `822` | `4/6` | `0.7086` | `0.6667` | `0.6870` |
 | `RBA-008` | TTP | `T1098, T1136, T1136.003` | `T1098*, T1136*` | `106` | `43` | `4/10` | `0.4057` | `0.4000` | `0.4028` |
 | `RBA-009` | TTP | `T1021.003` | `T1021.003` | `98` | `21` | `1/1` | `0.2143` | `1.0000` | `0.3530` |
 | `RBA-010` | TTP | `T1021.006` | `T1021.006` | `289` | `218` | `1/1` | `0.7543` | `1.0000` | `0.8599` |
@@ -48,7 +48,26 @@
 | `RBA-001` | `T1489` | `77` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
 | `RBA-006` | `attack_range` | `71` | Unlabeled composite replay host (`attack_range`) |
 | `RBA-001` | `T1136.001` | `44` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-001` | `T1548.003` | `43` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-001` | `T1003.008` | `41` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-004` | `T1053.003` | `37` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-010` | `T1547.010` | `34` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-002` | `T1547.010` | `33` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-007` | `T1562.007` | `32` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-004` | `T1489` | `28` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-003` | `T1550` | `27` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-002` | `T1090.003` | `26` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-007` | `T1078` | `26` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-009` | `T1048.003` | `24` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
+| `RBA-002` | `T1546.008` | `23` | Neighbouring MITRE replay executing prerequisite shell/auth/registry steps |
 
 ## Per-Rule Missed Ground-Truth Datasets
 
+- **`RBA-002`** (1/2 hit): 0 events in `T1059` (often 1-event stub metadata entries in test telemetry).
+- **`RBA-003`** (4/8 hit): 0 events in `T1003.003`, `T1003.004`, `T1003.006`, `T1003.008` (often 1-event stub metadata entries in test telemetry).
+- **`RBA-004`** (2/4 hit): 0 events in `T1548`, `T1548.001` (often 1-event stub metadata entries in test telemetry).
+- **`RBA-005`** (2/10 hit): 0 events in `T1562`, `T1562.001`, `T1562.002`, `T1562.003`, `T1562.004`, `T1562.009`, `T1562.010`, `T1562.012` (often 1-event stub metadata entries in test telemetry).
+- **`RBA-007`** (4/6 hit): 0 events in `T1110.002`, `T1110.004` (often 1-event stub metadata entries in test telemetry).
+- **`RBA-008`** (4/10 hit): 0 events in `T1098.001`, `T1098.002`, `T1098.004`, `T1098.005`, `T1136`, `T1136.002` (often 1-event stub metadata entries in test telemetry).
+- **`RBA-011`** (2/3 hit): 0 events in `T1530` (often 1-event stub metadata entries in test telemetry).
 - **`RBA-012`** (0/2 hit): 0 events in `T1486`, `T1490` (often 1-event stub metadata entries in test telemetry).

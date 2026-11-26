@@ -1,16 +1,16 @@
 {
-  "generated_at_utc": "2026-11-25T22:19:35Z",
+  "generated_at_utc": "2026-11-26T04:34:24Z",
   "summary": {
     "total_rules_evaluated": 16,
     "ttp_rules_with_ground_truth": 12,
-    "total_telemetry_datasets": 12,
-    "total_mitre_technique_datasets": 12,
-    "datasets_with_risk_events": 11,
-    "overall_dataset_coverage": 0.9167,
-    "mitre_technique_coverage": 0.9167,
-    "ttp_macro_precision": 0.9167,
-    "ttp_macro_recall": 0.9167,
-    "ttp_macro_f1": 0.9167
+    "total_telemetry_datasets": 292,
+    "total_mitre_technique_datasets": 291,
+    "datasets_with_risk_events": 85,
+    "overall_dataset_coverage": 0.2911,
+    "mitre_technique_coverage": 0.2887,
+    "ttp_macro_precision": 0.2848,
+    "ttp_macro_recall": 0.6194,
+    "ttp_macro_f1": 0.3018
   },
   "rules": [
     {
@@ -24,20 +24,69 @@
         "T1190"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 15,
+      "total_risk_events": 256,
       "tp_dataset_events": 15,
-      "off_dataset_events": 0,
+      "off_dataset_events": 241,
       "target_datasets_in_data": 1,
       "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
+      "distinct_datasets_triggered": 24,
+      "precision": 0.0586,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.1107,
       "matched_dataset_list": [
         "T1190"
       ],
       "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1489",
+          "events": 77,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.3008
+        },
+        {
+          "source_dataset": "T1136.001",
+          "events": 44,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.1719
+        },
+        {
+          "source_dataset": "T1548.003",
+          "events": 43,
+          "distinct_entities": 3,
+          "share_of_rule_events": 0.168
+        },
+        {
+          "source_dataset": "T1003.008",
+          "events": 41,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.1602
+        },
+        {
+          "source_dataset": "T1053.003",
+          "events": 6,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.0234
+        },
+        {
+          "source_dataset": "T1564.001",
+          "events": 6,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0234
+        },
+        {
+          "source_dataset": "T1136",
+          "events": 5,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0195
+        },
+        {
+          "source_dataset": "T1070",
+          "events": 2,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0078
+        }
+      ]
     },
     {
       "rule_id": "RBA-002",
@@ -52,20 +101,71 @@
         "T1059.003"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 1,
+      "total_risk_events": 250,
       "tp_dataset_events": 1,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
+      "off_dataset_events": 249,
+      "target_datasets_in_data": 2,
       "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "distinct_datasets_triggered": 20,
+      "precision": 0.004,
+      "recall": 0.5,
+      "f1": 0.0079,
       "matched_dataset_list": [
         "T1059.003"
       ],
-      "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "missed_dataset_list": [
+        "T1059"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1048.003",
+          "events": 131,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.524
+        },
+        {
+          "source_dataset": "T1547.010",
+          "events": 33,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.132
+        },
+        {
+          "source_dataset": "T1090.003",
+          "events": 26,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.104
+        },
+        {
+          "source_dataset": "T1546.008",
+          "events": 23,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.092
+        },
+        {
+          "source_dataset": "T1055",
+          "events": 6,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.024
+        },
+        {
+          "source_dataset": "T1021.006",
+          "events": 5,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.02
+        },
+        {
+          "source_dataset": "T1018",
+          "events": 4,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.016
+        },
+        {
+          "source_dataset": "T1021.003",
+          "events": 4,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.016
+        }
+      ]
     },
     {
       "rule_id": "RBA-003",
@@ -79,20 +179,77 @@
         "T1003*"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 11,
+      "total_risk_events": 59,
       "tp_dataset_events": 11,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
-      "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "off_dataset_events": 48,
+      "target_datasets_in_data": 8,
+      "matched_target_datasets": 4,
+      "distinct_datasets_triggered": 12,
+      "precision": 0.1864,
+      "recall": 0.5,
+      "f1": 0.2716,
       "matched_dataset_list": [
-        "T1003"
+        "T1003",
+        "T1003.001",
+        "T1003.002",
+        "T1003.005"
       ],
-      "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "missed_dataset_list": [
+        "T1003.003",
+        "T1003.004",
+        "T1003.006",
+        "T1003.008"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1550",
+          "events": 27,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.4576
+        },
+        {
+          "source_dataset": "T1218.009",
+          "events": 10,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.1695
+        },
+        {
+          "source_dataset": "T1550.003",
+          "events": 5,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.0847
+        },
+        {
+          "source_dataset": "attack_range",
+          "events": 2,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0339
+        },
+        {
+          "source_dataset": "T1021.003",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0169
+        },
+        {
+          "source_dataset": "T1046",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0169
+        },
+        {
+          "source_dataset": "T1127.001",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0169
+        },
+        {
+          "source_dataset": "T1543.003",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0169
+        }
+      ]
     },
     {
       "rule_id": "RBA-004",
@@ -106,20 +263,73 @@
         "T1548*"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 10,
+      "total_risk_events": 102,
       "tp_dataset_events": 10,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
-      "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "off_dataset_events": 92,
+      "target_datasets_in_data": 4,
+      "matched_target_datasets": 2,
+      "distinct_datasets_triggered": 11,
+      "precision": 0.098,
+      "recall": 0.5,
+      "f1": 0.1639,
       "matched_dataset_list": [
+        "T1548.002",
         "T1548.003"
       ],
-      "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "missed_dataset_list": [
+        "T1548",
+        "T1548.001"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1053.003",
+          "events": 37,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.3627
+        },
+        {
+          "source_dataset": "T1489",
+          "events": 28,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.2745
+        },
+        {
+          "source_dataset": "attack_range",
+          "events": 9,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0882
+        },
+        {
+          "source_dataset": "T1485",
+          "events": 6,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0588
+        },
+        {
+          "source_dataset": "T1564.001",
+          "events": 5,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.049
+        },
+        {
+          "source_dataset": "T1037.002",
+          "events": 3,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0294
+        },
+        {
+          "source_dataset": "T1016",
+          "events": 2,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0196
+        },
+        {
+          "source_dataset": "T1070",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0098
+        }
+      ]
     },
     {
       "rule_id": "RBA-005",
@@ -133,20 +343,37 @@
         "T1562*"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 22,
+      "total_risk_events": 32,
       "tp_dataset_events": 22,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
-      "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "off_dataset_events": 10,
+      "target_datasets_in_data": 10,
+      "matched_target_datasets": 2,
+      "distinct_datasets_triggered": 3,
+      "precision": 0.6875,
+      "recall": 0.2,
+      "f1": 0.3099,
       "matched_dataset_list": [
-        "T1562.007"
+        "T1562.007",
+        "T1562.008"
       ],
-      "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "missed_dataset_list": [
+        "T1562",
+        "T1562.001",
+        "T1562.002",
+        "T1562.003",
+        "T1562.004",
+        "T1562.009",
+        "T1562.010",
+        "T1562.012"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1578.005",
+          "events": 10,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.3125
+        }
+      ]
     },
     {
       "rule_id": "RBA-006",
@@ -159,20 +386,69 @@
         "T1112"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 7,
+      "total_risk_events": 156,
       "tp_dataset_events": 7,
-      "off_dataset_events": 0,
+      "off_dataset_events": 149,
       "target_datasets_in_data": 1,
       "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
+      "distinct_datasets_triggered": 19,
+      "precision": 0.0449,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.0859,
       "matched_dataset_list": [
         "T1112"
       ],
       "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "attack_range",
+          "events": 71,
+          "distinct_entities": 4,
+          "share_of_rule_events": 0.4551
+        },
+        {
+          "source_dataset": "T1546.008",
+          "events": 21,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.1346
+        },
+        {
+          "source_dataset": "T1543.003",
+          "events": 19,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.1218
+        },
+        {
+          "source_dataset": "T1003",
+          "events": 8,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0513
+        },
+        {
+          "source_dataset": "T1548.002",
+          "events": 7,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0449
+        },
+        {
+          "source_dataset": "T1574.011",
+          "events": 5,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0321
+        },
+        {
+          "source_dataset": "T1547.010",
+          "events": 4,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0256
+        },
+        {
+          "source_dataset": "T1550.003",
+          "events": 3,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0192
+        }
+      ]
     },
     {
       "rule_id": "RBA-007",
@@ -187,20 +463,75 @@
         "T1621"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 743,
-      "tp_dataset_events": 743,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
-      "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "total_risk_events": 1160,
+      "tp_dataset_events": 822,
+      "off_dataset_events": 338,
+      "target_datasets_in_data": 6,
+      "matched_target_datasets": 4,
+      "distinct_datasets_triggered": 16,
+      "precision": 0.7086,
+      "recall": 0.6667,
+      "f1": 0.687,
       "matched_dataset_list": [
-        "T1110"
+        "T1110",
+        "T1110.001",
+        "T1110.003",
+        "T1621"
       ],
-      "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "missed_dataset_list": [
+        "T1110.002",
+        "T1110.004"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1556",
+          "events": 130,
+          "distinct_entities": 7,
+          "share_of_rule_events": 0.1121
+        },
+        {
+          "source_dataset": "T1114",
+          "events": 129,
+          "distinct_entities": 5,
+          "share_of_rule_events": 0.1112
+        },
+        {
+          "source_dataset": "T1562.007",
+          "events": 32,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0276
+        },
+        {
+          "source_dataset": "T1078",
+          "events": 26,
+          "distinct_entities": 3,
+          "share_of_rule_events": 0.0224
+        },
+        {
+          "source_dataset": "T1098.005",
+          "events": 5,
+          "distinct_entities": 3,
+          "share_of_rule_events": 0.0043
+        },
+        {
+          "source_dataset": "T1528",
+          "events": 5,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0043
+        },
+        {
+          "source_dataset": "T1078.004",
+          "events": 3,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0026
+        },
+        {
+          "source_dataset": "T1098.003",
+          "events": 3,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.0026
+        }
+      ]
     },
     {
       "rule_id": "RBA-008",
@@ -216,20 +547,61 @@
         "T1136*"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 43,
+      "total_risk_events": 106,
       "tp_dataset_events": 43,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
-      "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "off_dataset_events": 63,
+      "target_datasets_in_data": 10,
+      "matched_target_datasets": 4,
+      "distinct_datasets_triggered": 9,
+      "precision": 0.4057,
+      "recall": 0.4,
+      "f1": 0.4028,
       "matched_dataset_list": [
-        "T1098"
+        "T1098",
+        "T1098.003",
+        "T1136.001",
+        "T1136.003"
       ],
-      "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "missed_dataset_list": [
+        "T1098.001",
+        "T1098.002",
+        "T1098.004",
+        "T1098.005",
+        "T1136",
+        "T1136.002"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1110",
+          "events": 20,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.1887
+        },
+        {
+          "source_dataset": "T1114",
+          "events": 20,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.1887
+        },
+        {
+          "source_dataset": "T1556",
+          "events": 20,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.1887
+        },
+        {
+          "source_dataset": "T1078",
+          "events": 2,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0189
+        },
+        {
+          "source_dataset": "T1078.002",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0094
+        }
+      ]
     },
     {
       "rule_id": "RBA-009",
@@ -242,20 +614,69 @@
         "T1021.003"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 21,
+      "total_risk_events": 98,
       "tp_dataset_events": 21,
-      "off_dataset_events": 0,
+      "off_dataset_events": 77,
       "target_datasets_in_data": 1,
       "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
+      "distinct_datasets_triggered": 13,
+      "precision": 0.2143,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.353,
       "matched_dataset_list": [
         "T1021.003"
       ],
       "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1048.003",
+          "events": 24,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.2449
+        },
+        {
+          "source_dataset": "attack_range",
+          "events": 22,
+          "distinct_entities": 4,
+          "share_of_rule_events": 0.2245
+        },
+        {
+          "source_dataset": "T1547.010",
+          "events": 8,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0816
+        },
+        {
+          "source_dataset": "T1021.006",
+          "events": 7,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0714
+        },
+        {
+          "source_dataset": "T1546.008",
+          "events": 6,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0612
+        },
+        {
+          "source_dataset": "T1566.001",
+          "events": 3,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.0306
+        },
+        {
+          "source_dataset": "T1550.003",
+          "events": 2,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.0204
+        },
+        {
+          "source_dataset": "T1018",
+          "events": 1,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0102
+        }
+      ]
     },
     {
       "rule_id": "RBA-010",
@@ -268,20 +689,39 @@
         "T1021.006"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 218,
+      "total_risk_events": 289,
       "tp_dataset_events": 218,
-      "off_dataset_events": 0,
+      "off_dataset_events": 71,
       "target_datasets_in_data": 1,
       "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
+      "distinct_datasets_triggered": 4,
+      "precision": 0.7543,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.8599,
       "matched_dataset_list": [
         "T1021.006"
       ],
       "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1547.010",
+          "events": 34,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.1176
+        },
+        {
+          "source_dataset": "T1048.003",
+          "events": 19,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0657
+        },
+        {
+          "source_dataset": "T1546.008",
+          "events": 18,
+          "distinct_entities": 1,
+          "share_of_rule_events": 0.0623
+        }
+      ]
     },
     {
       "rule_id": "RBA-011",
@@ -298,20 +738,36 @@
         "T1530"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 3900,
+      "total_risk_events": 15312,
       "tp_dataset_events": 3900,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
-      "matched_target_datasets": 1,
-      "distinct_datasets_triggered": 1,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "off_dataset_events": 11412,
+      "target_datasets_in_data": 3,
+      "matched_target_datasets": 2,
+      "distinct_datasets_triggered": 4,
+      "precision": 0.2547,
+      "recall": 0.6667,
+      "f1": 0.3686,
       "matched_dataset_list": [
+        "T1526",
         "T1580"
       ],
-      "missed_dataset_list": [],
-      "top_off_target_datasets": []
+      "missed_dataset_list": [
+        "T1530"
+      ],
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "T1562.007",
+          "events": 11395,
+          "distinct_entities": 10,
+          "share_of_rule_events": 0.7442
+        },
+        {
+          "source_dataset": "T1486",
+          "events": 17,
+          "distinct_entities": 2,
+          "share_of_rule_events": 0.0011
+        }
+      ]
     },
     {
       "rule_id": "RBA-012",
@@ -326,20 +782,28 @@
         "T1490"
       ],
       "is_behavioral_broad": false,
-      "total_risk_events": 0,
+      "total_risk_events": 84,
       "tp_dataset_events": 0,
-      "off_dataset_events": 0,
-      "target_datasets_in_data": 1,
+      "off_dataset_events": 84,
+      "target_datasets_in_data": 2,
       "matched_target_datasets": 0,
-      "distinct_datasets_triggered": 0,
+      "distinct_datasets_triggered": 1,
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
       "matched_dataset_list": [],
       "missed_dataset_list": [
-        "T1486"
+        "T1486",
+        "T1490"
       ],
-      "top_off_target_datasets": []
+      "top_off_target_datasets": [
+        {
+          "source_dataset": "attack_range",
+          "events": 84,
+          "distinct_entities": 1,
+          "share_of_rule_events": 1.0
+        }
+      ]
     },
     {
       "rule_id": "RBA-A01",
@@ -355,7 +819,7 @@
       "total_risk_events": 0,
       "tp_dataset_events": 0,
       "off_dataset_events": 0,
-      "target_datasets_in_data": 12,
+      "target_datasets_in_data": 292,
       "matched_target_datasets": 0,
       "distinct_datasets_triggered": 0,
       "precision": 0.0,
@@ -363,18 +827,298 @@
       "f1": 0.0,
       "matched_dataset_list": [],
       "missed_dataset_list": [
+        "T1001",
         "T1003",
+        "T1003.001",
+        "T1003.002",
+        "T1003.003",
+        "T1003.004",
+        "T1003.005",
+        "T1003.006",
+        "T1003.008",
+        "T1005",
+        "T1006",
+        "T1007",
+        "T1011",
+        "T1012",
+        "T1014",
+        "T1016",
+        "T1016.001",
+        "T1018",
+        "T1020",
+        "T1021",
+        "T1021.001",
+        "T1021.002",
         "T1021.003",
+        "T1021.004",
         "T1021.006",
+        "T1022",
+        "T1027",
+        "T1027.009",
+        "T1027.010",
+        "T1030",
+        "T1033",
+        "T1036",
+        "T1036.003",
+        "T1036.004",
+        "T1036.005",
+        "T1036.008",
+        "T1037.002",
+        "T1037.005",
+        "T1040",
+        "T1046",
+        "T1047",
+        "T1048",
+        "T1048.003",
+        "T1049",
+        "T1053",
+        "T1053.002",
+        "T1053.003",
+        "T1053.004",
+        "T1053.005",
+        "T1053.006",
+        "T1053.007",
+        "T1055",
+        "T1055.001",
+        "T1057",
+        "T1059",
+        "T1059.001",
+        "T1059.002",
         "T1059.003",
+        "T1059.004",
+        "T1059.005",
+        "T1059.006",
+        "T1059.007",
+        "T1068",
+        "T1069",
+        "T1069.001",
+        "T1069.002",
+        "T1070",
+        "T1070.001",
+        "T1071",
+        "T1071.001",
+        "T1071.002",
+        "T1071.004",
+        "T1074",
+        "T1078",
+        "T1078.001",
+        "T1078.002",
+        "T1078.003",
+        "T1078.004",
+        "T1082",
+        "T1083",
+        "T1087",
+        "T1087.001",
+        "T1087.002",
+        "T1087.004",
+        "T1090",
+        "T1090.001",
+        "T1090.003",
         "T1098",
+        "T1098.001",
+        "T1098.002",
+        "T1098.003",
+        "T1098.004",
+        "T1098.005",
+        "T1102",
+        "T1105",
         "T1110",
+        "T1110.001",
+        "T1110.002",
+        "T1110.003",
+        "T1110.004",
         "T1112",
+        "T1114",
+        "T1114.002",
+        "T1114.003",
+        "T1115",
+        "T1119",
+        "T1125",
+        "T1127.001",
+        "T1128",
+        "T1129",
+        "T1133",
+        "T1134.001",
+        "T1134.005",
+        "T1135",
+        "T1136",
+        "T1136.001",
+        "T1136.002",
+        "T1136.003",
+        "T1137.006",
+        "T1140",
+        "T1176.001",
+        "T1185",
+        "T1187",
         "T1190",
+        "T1195.001",
+        "T1195.002",
+        "T1197",
+        "T1200",
+        "T1201",
+        "T1202",
+        "T1203",
+        "T1204",
+        "T1204.002",
+        "T1204.003",
+        "T1207",
+        "T1210",
+        "T1212",
+        "T1213.002",
+        "T1216",
+        "T1217",
+        "T1218",
+        "T1218.001",
+        "T1218.004",
+        "T1218.005",
+        "T1218.007",
+        "T1218.008",
+        "T1218.009",
+        "T1218.010",
+        "T1218.011",
+        "T1218.013",
+        "T1218.014",
+        "T1219",
+        "T1222",
+        "T1222.001",
+        "T1222.002",
+        "T1480",
+        "T1482",
+        "T1484",
+        "T1484.001",
+        "T1484.002",
+        "T1485",
         "T1486",
+        "T1489",
+        "T1490",
+        "T1491",
+        "T1491.001",
+        "T1497",
+        "T1505",
+        "T1505.001",
+        "T1505.003",
+        "T1505.004",
+        "T1505.006",
+        "T1518",
+        "T1526",
+        "T1528",
+        "T1529",
+        "T1530",
+        "T1537",
+        "T1539",
+        "T1542",
+        "T1542.001",
+        "T1542.003",
+        "T1543",
+        "T1543.002",
+        "T1543.003",
+        "T1546",
+        "T1546.003",
+        "T1546.004",
+        "T1546.008",
+        "T1546.009",
+        "T1546.012",
+        "T1546.015",
+        "T1547",
+        "T1547.001",
+        "T1547.003",
+        "T1547.005",
+        "T1547.006",
+        "T1547.008",
+        "T1547.009",
+        "T1547.010",
+        "T1547.012",
+        "T1548",
+        "T1548.001",
+        "T1548.002",
         "T1548.003",
+        "T1550",
+        "T1550.003",
+        "T1552",
+        "T1552.001",
+        "T1552.003",
+        "T1552.004",
+        "T1552.005",
+        "T1552.006",
+        "T1553.001",
+        "T1553.002",
+        "T1553.003",
+        "T1553.005",
+        "T1555",
+        "T1555.001",
+        "T1555.003",
+        "T1555.005",
+        "T1555.006",
+        "T1556",
+        "T1556.001",
+        "T1556.002",
+        "T1556.006",
+        "T1558",
+        "T1558.001",
+        "T1558.003",
+        "T1558.004",
+        "T1560.002",
+        "T1561.001",
+        "T1561.002",
+        "T1562",
+        "T1562.001",
+        "T1562.002",
+        "T1562.003",
+        "T1562.004",
         "T1562.007",
-        "T1580"
+        "T1562.008",
+        "T1562.009",
+        "T1562.010",
+        "T1562.012",
+        "T1563.002",
+        "T1564",
+        "T1564.001",
+        "T1564.004",
+        "T1564.008",
+        "T1566",
+        "T1566.001",
+        "T1566.002",
+        "T1567",
+        "T1567.002",
+        "T1569",
+        "T1569.002",
+        "T1570",
+        "T1572",
+        "T1574",
+        "T1574.001",
+        "T1574.002",
+        "T1574.006",
+        "T1574.007",
+        "T1574.008",
+        "T1574.011",
+        "T1574.014",
+        "T1578.005",
+        "T1580",
+        "T1584",
+        "T1586.001",
+        "T1586.003",
+        "T1587.002",
+        "T1587.003",
+        "T1588.002",
+        "T1589.001",
+        "T1589.002",
+        "T1590",
+        "T1590.005",
+        "T1592",
+        "T1595",
+        "T1595.001",
+        "T1598.002",
+        "T1601.001",
+        "T1608",
+        "T1608.001",
+        "T1610",
+        "T1611",
+        "T1620",
+        "T1621",
+        "T1649",
+        "T1673",
+        "T1685",
+        "attack_range"
       ],
       "top_off_target_datasets": []
     },
@@ -392,7 +1136,7 @@
       "total_risk_events": 0,
       "tp_dataset_events": 0,
       "off_dataset_events": 0,
-      "target_datasets_in_data": 12,
+      "target_datasets_in_data": 292,
       "matched_target_datasets": 0,
       "distinct_datasets_triggered": 0,
       "precision": 0.0,
@@ -400,18 +1144,298 @@
       "f1": 0.0,
       "matched_dataset_list": [],
       "missed_dataset_list": [
+        "T1001",
         "T1003",
+        "T1003.001",
+        "T1003.002",
+        "T1003.003",
+        "T1003.004",
+        "T1003.005",
+        "T1003.006",
+        "T1003.008",
+        "T1005",
+        "T1006",
+        "T1007",
+        "T1011",
+        "T1012",
+        "T1014",
+        "T1016",
+        "T1016.001",
+        "T1018",
+        "T1020",
+        "T1021",
+        "T1021.001",
+        "T1021.002",
         "T1021.003",
+        "T1021.004",
         "T1021.006",
+        "T1022",
+        "T1027",
+        "T1027.009",
+        "T1027.010",
+        "T1030",
+        "T1033",
+        "T1036",
+        "T1036.003",
+        "T1036.004",
+        "T1036.005",
+        "T1036.008",
+        "T1037.002",
+        "T1037.005",
+        "T1040",
+        "T1046",
+        "T1047",
+        "T1048",
+        "T1048.003",
+        "T1049",
+        "T1053",
+        "T1053.002",
+        "T1053.003",
+        "T1053.004",
+        "T1053.005",
+        "T1053.006",
+        "T1053.007",
+        "T1055",
+        "T1055.001",
+        "T1057",
+        "T1059",
+        "T1059.001",
+        "T1059.002",
         "T1059.003",
+        "T1059.004",
+        "T1059.005",
+        "T1059.006",
+        "T1059.007",
+        "T1068",
+        "T1069",
+        "T1069.001",
+        "T1069.002",
+        "T1070",
+        "T1070.001",
+        "T1071",
+        "T1071.001",
+        "T1071.002",
+        "T1071.004",
+        "T1074",
+        "T1078",
+        "T1078.001",
+        "T1078.002",
+        "T1078.003",
+        "T1078.004",
+        "T1082",
+        "T1083",
+        "T1087",
+        "T1087.001",
+        "T1087.002",
+        "T1087.004",
+        "T1090",
+        "T1090.001",
+        "T1090.003",
         "T1098",
+        "T1098.001",
+        "T1098.002",
+        "T1098.003",
+        "T1098.004",
+        "T1098.005",
+        "T1102",
+        "T1105",
         "T1110",
+        "T1110.001",
+        "T1110.002",
+        "T1110.003",
+        "T1110.004",
         "T1112",
+        "T1114",
+        "T1114.002",
+        "T1114.003",
+        "T1115",
+        "T1119",
+        "T1125",
+        "T1127.001",
+        "T1128",
+        "T1129",
+        "T1133",
+        "T1134.001",
+        "T1134.005",
+        "T1135",
+        "T1136",
+        "T1136.001",
+        "T1136.002",
+        "T1136.003",
+        "T1137.006",
+        "T1140",
+        "T1176.001",
+        "T1185",
+        "T1187",
         "T1190",
+        "T1195.001",
+        "T1195.002",
+        "T1197",
+        "T1200",
+        "T1201",
+        "T1202",
+        "T1203",
+        "T1204",
+        "T1204.002",
+        "T1204.003",
+        "T1207",
+        "T1210",
+        "T1212",
+        "T1213.002",
+        "T1216",
+        "T1217",
+        "T1218",
+        "T1218.001",
+        "T1218.004",
+        "T1218.005",
+        "T1218.007",
+        "T1218.008",
+        "T1218.009",
+        "T1218.010",
+        "T1218.011",
+        "T1218.013",
+        "T1218.014",
+        "T1219",
+        "T1222",
+        "T1222.001",
+        "T1222.002",
+        "T1480",
+        "T1482",
+        "T1484",
+        "T1484.001",
+        "T1484.002",
+        "T1485",
         "T1486",
+        "T1489",
+        "T1490",
+        "T1491",
+        "T1491.001",
+        "T1497",
+        "T1505",
+        "T1505.001",
+        "T1505.003",
+        "T1505.004",
+        "T1505.006",
+        "T1518",
+        "T1526",
+        "T1528",
+        "T1529",
+        "T1530",
+        "T1537",
+        "T1539",
+        "T1542",
+        "T1542.001",
+        "T1542.003",
+        "T1543",
+        "T1543.002",
+        "T1543.003",
+        "T1546",
+        "T1546.003",
+        "T1546.004",
+        "T1546.008",
+        "T1546.009",
+        "T1546.012",
+        "T1546.015",
+        "T1547",
+        "T1547.001",
+        "T1547.003",
+        "T1547.005",
+        "T1547.006",
+        "T1547.008",
+        "T1547.009",
+        "T1547.010",
+        "T1547.012",
+        "T1548",
+        "T1548.001",
+        "T1548.002",
         "T1548.003",
+        "T1550",
+        "T1550.003",
+        "T1552",
+        "T1552.001",
+        "T1552.003",
+        "T1552.004",
+        "T1552.005",
+        "T1552.006",
+        "T1553.001",
+        "T1553.002",
+        "T1553.003",
+        "T1553.005",
+        "T1555",
+        "T1555.001",
+        "T1555.003",
+        "T1555.005",
+        "T1555.006",
+        "T1556",
+        "T1556.001",
+        "T1556.002",
+        "T1556.006",
+        "T1558",
+        "T1558.001",
+        "T1558.003",
+        "T1558.004",
+        "T1560.002",
+        "T1561.001",
+        "T1561.002",
+        "T1562",
+        "T1562.001",
+        "T1562.002",
+        "T1562.003",
+        "T1562.004",
         "T1562.007",
-        "T1580"
+        "T1562.008",
+        "T1562.009",
+        "T1562.010",
+        "T1562.012",
+        "T1563.002",
+        "T1564",
+        "T1564.001",
+        "T1564.004",
+        "T1564.008",
+        "T1566",
+        "T1566.001",
+        "T1566.002",
+        "T1567",
+        "T1567.002",
+        "T1569",
+        "T1569.002",
+        "T1570",
+        "T1572",
+        "T1574",
+        "T1574.001",
+        "T1574.002",
+        "T1574.006",
+        "T1574.007",
+        "T1574.008",
+        "T1574.011",
+        "T1574.014",
+        "T1578.005",
+        "T1580",
+        "T1584",
+        "T1586.001",
+        "T1586.003",
+        "T1587.002",
+        "T1587.003",
+        "T1588.002",
+        "T1589.001",
+        "T1589.002",
+        "T1590",
+        "T1590.005",
+        "T1592",
+        "T1595",
+        "T1595.001",
+        "T1598.002",
+        "T1601.001",
+        "T1608",
+        "T1608.001",
+        "T1610",
+        "T1611",
+        "T1620",
+        "T1621",
+        "T1649",
+        "T1673",
+        "T1685",
+        "attack_range"
       ],
       "top_off_target_datasets": []
     },
@@ -429,14 +1453,20 @@
       "total_risk_events": 0,
       "tp_dataset_events": 0,
       "off_dataset_events": 0,
-      "target_datasets_in_data": 0,
+      "target_datasets_in_data": 5,
       "matched_target_datasets": 0,
       "distinct_datasets_triggered": 0,
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
       "matched_dataset_list": [],
-      "missed_dataset_list": [],
+      "missed_dataset_list": [
+        "T1078",
+        "T1078.001",
+        "T1078.002",
+        "T1078.003",
+        "T1078.004"
+      ],
       "top_off_target_datasets": []
     },
     {
@@ -453,16 +1483,123 @@
       "total_risk_events": 0,
       "tp_dataset_events": 0,
       "off_dataset_events": 0,
-      "target_datasets_in_data": 0,
+      "target_datasets_in_data": 5,
       "matched_target_datasets": 0,
       "distinct_datasets_triggered": 0,
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
       "matched_dataset_list": [],
-      "missed_dataset_list": [],
+      "missed_dataset_list": [
+        "T1078",
+        "T1078.001",
+        "T1078.002",
+        "T1078.003",
+        "T1078.004"
+      ],
       "top_off_target_datasets": []
     }
   ],
-  "top_cross_dataset_triggers": []
+  "top_cross_dataset_triggers": [
+    {
+      "rule_id": "RBA-011",
+      "source_dataset": "T1562.007",
+      "events": 11395
+    },
+    {
+      "rule_id": "RBA-002",
+      "source_dataset": "T1048.003",
+      "events": 131
+    },
+    {
+      "rule_id": "RBA-007",
+      "source_dataset": "T1556",
+      "events": 130
+    },
+    {
+      "rule_id": "RBA-007",
+      "source_dataset": "T1114",
+      "events": 129
+    },
+    {
+      "rule_id": "RBA-012",
+      "source_dataset": "attack_range",
+      "events": 84
+    },
+    {
+      "rule_id": "RBA-001",
+      "source_dataset": "T1489",
+      "events": 77
+    },
+    {
+      "rule_id": "RBA-006",
+      "source_dataset": "attack_range",
+      "events": 71
+    },
+    {
+      "rule_id": "RBA-001",
+      "source_dataset": "T1136.001",
+      "events": 44
+    },
+    {
+      "rule_id": "RBA-001",
+      "source_dataset": "T1548.003",
+      "events": 43
+    },
+    {
+      "rule_id": "RBA-001",
+      "source_dataset": "T1003.008",
+      "events": 41
+    },
+    {
+      "rule_id": "RBA-004",
+      "source_dataset": "T1053.003",
+      "events": 37
+    },
+    {
+      "rule_id": "RBA-010",
+      "source_dataset": "T1547.010",
+      "events": 34
+    },
+    {
+      "rule_id": "RBA-002",
+      "source_dataset": "T1547.010",
+      "events": 33
+    },
+    {
+      "rule_id": "RBA-007",
+      "source_dataset": "T1562.007",
+      "events": 32
+    },
+    {
+      "rule_id": "RBA-004",
+      "source_dataset": "T1489",
+      "events": 28
+    },
+    {
+      "rule_id": "RBA-003",
+      "source_dataset": "T1550",
+      "events": 27
+    },
+    {
+      "rule_id": "RBA-002",
+      "source_dataset": "T1090.003",
+      "events": 26
+    },
+    {
+      "rule_id": "RBA-007",
+      "source_dataset": "T1078",
+      "events": 26
+    },
+    {
+      "rule_id": "RBA-009",
+      "source_dataset": "T1048.003",
+      "events": 24
+    },
+    {
+      "rule_id": "RBA-002",
+      "source_dataset": "T1546.008",
+      "events": 23
+    }
+  ]
 }
