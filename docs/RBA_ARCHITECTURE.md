@@ -48,27 +48,33 @@ Security events logged by detection rules are decomposed into three operational 
 
 ### 2.2 Mathematical Definition of the Signal-to-Noise Fidelity Index ($F$)
 
-For an observation window or individual event with baseline severity $V_0 = \text{base\_severity}$, impact factor $w_{\text{impact}} = \text{impact\_weight} \in [0, 1]$, and trust credit score $T = \text{trust\_credit\_score} \ge 0$, we calculate the components:
+For an observation window or individual event with baseline severity $V_0$ (`base_severity`), impact factor $w_{\text{impact}} \in [0, 1]$ (`impact_weight`), and trust credit score $T \ge 0$ (`trust_credit_score`), we calculate the components:
 
-$$H_e = V_0 \cdot w_{\text{impact}}, \qquad I_e = \begin{cases} V_0 & \text{if } \text{signal\_type} = \text{Indicator} \\ V_0 \cdot (1 - w_{\text{impact}}) & \text{if } \text{signal\_type} = \text{High-Impact} \end{cases}$$
+$$
+H_e = V_0 \cdot w_{\text{impact}}, \qquad I_e = \begin{cases} V_0 & \text{if signal type is Indicator} \\ V_0 \cdot (1 - w_{\text{impact}}) & \text{if signal type is High-Impact} \end{cases}
+$$
 
 The **Signal Fidelity Score** $F$ evaluates the net confidence that an event represents genuine adversarial action rather than authorized administrative churn:
 
-$$F = \frac{w_H \cdot H_e - w_T \cdot T}{1 + w_I \cdot I_e + w_H \cdot H_e + w_T \cdot T}$$
+$$
+F = \frac{w_H \cdot H_e - w_T \cdot T}{1 + w_I \cdot I_e + w_H \cdot H_e + w_T \cdot T}
+$$
 
 with standard weighting coefficients $w_I = 0.50$, $w_H = 1.00$, and $w_T = 1.20$.
 
 #### Mathematical Characteristics of $F$:
 1. **Bounded Domain:** $F \in (-1.0, +1.0)$ with no division-by-zero singularities.
 2. **Sub-Threshold Isolation:** Standalone indicators (such as isolated administrative command shell execution `RBA-002`) yield $F \approx 0.31 \le 0.35$, preventing high-priority paging in the absence of corroborating high-impact activity.
-3. **High-Confidence Correlation:** An indicator followed by high-impact activity (such as shell execution leading to LSASS memory access `RBA-003`) achieves $F \ge 0.75 > 0.35$, immediately activating `[RBA Notable - Correlated High-Fidelity Compromise]`.
+3. **High-Confidence Correlation:** An indicator followed by high-impact activity (such as shell execution leading to LSASS memory access `RBA-003`) achieves $F \ge 0.75 > 0.35$, immediately activating `[RBA Notable - High Fidelity Signal Co-Occurrence]`.
 4. **Authorized Suppression:** Routine administrative servicing (e.g., `TrustedInstaller.exe` modifying registry keys) achieves $F < 0$, suppressing alert generation during scheduled maintenance.
 
 ### 2.3 Composite Event Risk Calculation
 
 Each matched event is scored and recorded to `index=risk` using:
 
-$$R_e = \max\!\left(1.00,\; \text{round}\!\left(V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{suppress}} \cdot \left(1 + 0.5 \cdot w_{\text{impact}}\right) - T,\; 2\right)\right)$$
+$$
+R_e = \max\big(1.00, \operatorname{round}(V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{suppress}} \cdot (1 + 0.5 \cdot w_{\text{impact}}) - T, 2)\big)
+$$
 
 where $M_{\text{asset}} \in [1.0, 2.2]$ reflects asset criticality from `asset_criticality.csv` and $\gamma_{\text{suppress}} \in [0.25, 1.0]$ reflects control suppression from `control_suppressions.csv`.
 
@@ -89,16 +95,20 @@ Events are mapped into standard tactical kill-chain phases:
 
 To avoid arbitrary sliding time windows, historic risk observations decay exponentially based on the detection rule's configured half-life $t_{1/2}$:
 
-$$R_e(t_{\text{ref}}) = R_e \cdot 2^{-\frac{\Delta t}{3600 \cdot t_{1/2}}}, \qquad \Delta t = \max(0,\; t_{\text{ref}} - t_e)$$
+$$
+R_e(t_{\text{ref}}) = R_e \cdot 2^{-\frac{\Delta t}{3600 \cdot t_{1/2}}}, \qquad \Delta t = \max(0, t_{\text{ref}} - t_e)
+$$
 
-- In streaming live deployments, $t_{\text{ref}} = \text{now}()$.
-- In historical replay or dataset evaluation, $t_{\text{ref}} = \max(\text{\_time})$ across the evaluation cohort, providing time-shift invariance.
+- In streaming live deployments, $t_{\text{ref}} = \operatorname{now}()$.
+- In historical replay or dataset evaluation, $t_{\text{ref}}$ equals `max(_time)` across the evaluation cohort, providing time-shift invariance.
 
 ### 3.3 Logarithmic Alert-Storm Deduplication
 
 Repetitive occurrences of the same detection rule on an entity undergo logarithmic dampening to prevent alert storms from overwhelming the SOC:
 
-$$R_{\text{dampened}}(p, r) = \bar{R}_{\text{decayed}}(p, r) \cdot \ln(1 + c_{p, r})$$
+$$
+R_{\text{dampened}}(p, r) = \bar{R}_{\text{decayed}}(p, r) \cdot \ln(1 + c_{p, r})
+$$
 
 where $c_{p, r}$ is the event count for rule $r$ on entity $p$. A rule firing 100 times has its linear impact compressed by over 95%, ensuring that noisy repetitive tasks do not drown out multi-stage intrusion signals.
 
@@ -106,9 +116,13 @@ where $c_{p, r}$ is the event count for rule $r$ on entity $p$. A rule firing 10
 
 Adversaries crossing multiple MITRE ATT&CK tactics exhibit a significantly higher probability of active compromise. For an entity affecting $N_{\text{tactics}}$ distinct MITRE tactics, the total risk is scaled by the **Multi-Tactic Escalation Multiplier**:
 
-$$\Phi(N_{\text{tactics}}) = 1 + 0.35 \cdot \max(0, N_{\text{tactics}} - 1)$$
+$$
+\Phi(N_{\text{tactics}}) = 1 + 0.35 \cdot \max(0, N_{\text{tactics}} - 1)
+$$
 
-$$\text{Total Score} = \Phi(N_{\text{tactics}}) \cdot \sum_{r} R_{\text{dampened}}(p, r)$$
+$$
+\text{Total Score} = \Phi(N_{\text{tactics}}) \cdot \sum_{r} R_{\text{dampened}}(p, r)
+$$
 
 - Single Tactic ($N=1$): $\Phi = 1.0\times$ (pure volume is restrained by logarithmic dampening).
 - Three Tactics ($N=3$, e.g., Execution $\to$ Credential Access $\to$ Lateral Movement): $\Phi = 1.70\times$.
@@ -118,9 +132,11 @@ $$\text{Total Score} = \Phi(N_{\text{tactics}}) \cdot \sum_{r} R_{\text{dampened
 
 ## 4. Pillar III: Lateral Movement Fan-Out & Propagation Detection
 
-When an entity $u = \text{src\_entity}$ moves laterally or propagates commands across distinct destination targets $v = \text{risk\_object}$, the **Lateral Movement Fan-Out Score** tracks secondary expansion:
+When an entity $u$ (`src_entity`) moves laterally or propagates commands across distinct destination targets $v$ (`risk_object`), the **Lateral Movement Fan-Out Score** tracks secondary expansion:
 
-$$\text{FanOut}(u) = \left|\left\{ v \in \mathcal{V} \setminus \{u\} \;\middle|\; (u \to v) \in \mathcal{E}_{\text{lateral}} \right\}\right|$$
+$$
+\operatorname{FanOut}(u) = \left|\left\{ v \in \mathcal{V} \setminus \{u\} : (u \to v) \in \mathcal{E}_{\text{lateral}} \right\}\right|
+$$
 
 - **$\text{FanOut} < 1.0$:** Isolated single-host activity.
 - **$1.0 \le \text{FanOut} < 2.0$:** Localized multi-system administration.

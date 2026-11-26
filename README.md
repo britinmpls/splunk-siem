@@ -56,27 +56,35 @@ flowchart LR
 Full mathematical derivations are documented in [`docs/RBA_ARCHITECTURE.md`](docs/RBA_ARCHITECTURE.md) and [`docs/BASELINE_ANOMALY_SPEC.md`](docs/BASELINE_ANOMALY_SPEC.md).
 
 1. **Per-Event Risk Score (`calculate_rba_score`)**
-   Combines rule base severity ($V_0$), impact weight ($w_I$), asset criticality multiplier ($M_{\text{asset}} \in [1.0, 2.2]$ from `asset_criticality.csv`), control suppression discount ($\gamma_{\text{ctrl}}$ and trust credit $T$ from `control_suppressions.csv`), and allowlist dampening ($\alpha_{\text{allow}}$):
+   Combines rule base severity ($V_0$), impact weight ($w_I$), asset criticality multiplier ($M_{\text{asset}} \in [1.0, 2.2]$ from `asset_criticality.csv`), control suppression discount ($\gamma_{\text{ctrl}}$ and trust credit $T$ from `control_suppressions.csv`), and allowlist dampening ($\alpha_{\text{allow}}$) to compute `risk_score` ($R_{\text{event}}$):
 
-   $$\text{risk\_score} = \max\Big(1.0,\; \text{round}\big((V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{ctrl}} \cdot (1 + 0.5\,w_I) - T) \cdot \alpha_{\text{allow}},\; 2\big)\Big)$$
+$$
+R_{\text{event}} = \max\Big(1.0, \operatorname{round}\big((V_0 \cdot M_{\text{asset}} \cdot \gamma_{\text{ctrl}} \cdot (1 + 0.5 w_I) - T) \cdot \alpha_{\text{allow}}, 2\big)\Big)
+$$
 
 2. **Signal Fidelity Index ($F \in [-1, +1]$)**
    Separates high-impact adversary actions ($I = V_0 \cdot w_I$) from authorized administrative maintenance ($T$):
 
-   $$F = \frac{1.0\,I - 1.2\,T}{1.0 + 0.5\,P + 1.0\,I + 1.2\,T}$$
+$$
+F = \frac{1.0 I - 1.2 T}{1.0 + 0.5 P + 1.0 I + 1.2 T}
+$$
 
 3. **Exponential Temporal Half-Life Decay & Alert-Storm Deduplication**
    Each rule defines a half-life $t_{1/2}$ (`8h` for reconnaissance up to `72h` for destructive impact). Repeated triggers of the same rule on an entity are compressed logarithmically:
 
-   $$R_{\text{dedup}}(e, r) = \overline{R_{\text{decayed}}(e, r)} \cdot \ln(1 + c_{e,r})$$
+$$
+R_{\text{dedup}}(e, r) = \overline{R_{\text{decayed}}(e, r)} \cdot \ln(1 + c_{e,r})
+$$
 
 4. **Multi-Tactic Kill-Chain Escalation ($\Phi$)**
    Rewards adversary breadth across distinct MITRE ATT&CK tactics ($N_{\text{tactics}}$) while keeping single-tactic noise bounded:
 
-   $$\Phi(N_{\text{tactics}}) = 1.0 + 0.35 \cdot (N_{\text{tactics}} - 1)$$
+$$
+\Phi(N_{\text{tactics}}) = 1.0 + 0.35 \cdot (N_{\text{tactics}} - 1)
+$$
 
 5. **Non-Parametric Behavioral Baselines (`RBA-A01`–`RBA-A04`)**
-   Uses Median / Median Absolute Deviation ($Z_{\text{robust}} = 0.6745\,(x - \text{med}) / \text{MAD}$), Empirical Bayes peer-group shrinkage ($\alpha = n / (n + 6)$), EWMA drift smoothing ($\lambda = 0.20$), and per-entity daily rate caps.
+   Uses Median / Median Absolute Deviation ($Z_{\text{robust}} = 0.6745 (x - \text{med}) / \text{MAD}$), Empirical Bayes peer-group shrinkage ($\alpha = n / (n + 6)$), EWMA drift smoothing ($\lambda = 0.20$), and per-entity daily rate caps.
 
 ---
 

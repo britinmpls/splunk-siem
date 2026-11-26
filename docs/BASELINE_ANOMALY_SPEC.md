@@ -24,21 +24,31 @@ Parametric metrics based on mean and standard deviation $(\mu, \sigma)$ are heav
 
 `rba_siem` utilizes the **Median Absolute Deviation (MAD)** robust scale estimator:
 
-$$\text{Median} = \operatorname{median}(X), \qquad \operatorname{MAD} = \operatorname{median}\!\left(|x_i - \operatorname{median}(X)|\right)$$
+$$
+\text{Median} = \operatorname{median}(X), \qquad \operatorname{MAD} = \operatorname{median}\big(|x_i - \operatorname{median}(X)|\big)
+$$
 
 Under normal distribution equivalents, the robust scale estimate is $\hat{\sigma}_{\text{robust}} = \operatorname{MAD} / 0.6745$. To prevent division by zero in discrete or low-volume environments where over 50% of intervals have identical event counts ($\text{MAD} = 0$), a positive scale floor is applied:
 
-$$\epsilon_{\text{scale}} = \max\!\left(1.0,\; 0.10 \cdot (Q_{75} - Q_{25}),\; 0.05 \cdot \text{Median}\right)$$
+$$
+\epsilon_{\text{scale}} = \max\big(1.0, 0.10 \cdot (Q_{75} - Q_{25}), 0.05 \cdot \text{Median}\big)
+$$
 
-$$Z_{\text{robust}}(x) = \frac{0.6745 \cdot (x - m_{\text{eff}})}{\max\!\left(\operatorname{MAD}_{\text{eff}},\; \epsilon_{\text{scale}}\right)}$$
+$$
+Z_{\text{robust}}(x) = \frac{0.6745 \cdot (x - m_{\text{eff}})}{\max(\operatorname{MAD}_{\text{eff}}, \epsilon_{\text{scale}})}
+$$
 
 ### 2.2 Peer-Group Shrinkage (Empirical Bayes)
 
-Entities inherit peer groups $g = \text{asset\_category}$ from `asset_criticality.csv` (e.g., Domain Controllers, Database Servers, Standard Workstations). For an entity $e$ with $n_e$ historical hourly observations, individual entity statistics are blended with peer-group baselines using credibility shrinkage ($\kappa = 6$ hours):
+Entities inherit peer groups $g$ (`asset_category`) from `asset_criticality.csv` (e.g., Domain Controllers, Database Servers, Standard Workstations). For an entity $e$ with $n_e$ historical hourly observations, individual entity statistics are blended with peer-group baselines using credibility shrinkage ($\kappa = 6$ hours):
 
-$$\alpha_e = \frac{n_e}{n_e + \kappa} \in [0, 1)$$
+$$
+\alpha_e = \frac{n_e}{n_e + \kappa} \in [0, 1)
+$$
 
-$$m_{\text{eff}} = \alpha_e m_e + (1 - \alpha_e) m_{\text{peer}}, \qquad \operatorname{MAD}_{\text{eff}} = \alpha_e \operatorname{MAD}_e + (1 - \alpha_e) \operatorname{MAD}_{\text{peer}}$$
+$$
+m_{\text{eff}} = \alpha_e m_e + (1 - \alpha_e) m_{\text{peer}}, \qquad \operatorname{MAD}_{\text{eff}} = \alpha_e \operatorname{MAD}_e + (1 - \alpha_e) \operatorname{MAD}_{\text{peer}}
+$$
 
 - **Cold Start ($n_e = 0$):** $\alpha_e = 0$; the entity is evaluated immediately against its asset category peer group.
 - **Mature History ($n_e \gg 6$):** $\alpha_e \to 1$; scoring converges strictly to the entity's individual profile.
@@ -47,7 +57,9 @@ $$m_{\text{eff}} = \alpha_e m_e + (1 - \alpha_e) m_{\text{peer}}, \qquad \operat
 
 Daily baseline updates execute `[RBA - Baseline Model Build]`, blending newly observed metrics with existing lookup values using exponential smoothing ($\lambda = 0.20$):
 
-$$m_{\text{updated}} = (1 - \lambda)\, m_{\text{stored}} + \lambda\, m_{\text{observed}}$$
+$$
+m_{\text{updated}} = (1 - \lambda) m_{\text{stored}} + \lambda m_{\text{observed}}
+$$
 
 Process execution baselines (`baseline_proc_seen.csv`) enforce a 30-day window (`2,592,000` seconds) and require multi-hour execution history (`exec_count >= 2`), preventing malicious one-off operations from poisoning baseline lookups.
 
