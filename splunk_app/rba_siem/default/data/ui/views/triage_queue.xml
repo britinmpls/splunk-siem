@@ -240,7 +240,9 @@ search index=triage app_version="rba_v2"
           <colorPalette type="map">{"true_positive":#D62828,"likely_true_positive":#F77F00,"needs_review":#FFD166,"benign_candidate":#06D6A0}</colorPalette>
         </format>
         <drilldown>
-          <set token="selected_triage_id">$row.Triage ID$</set>
+          <condition match="'row.Triage ID'!=&quot;QUEUE_EMPTY&quot;">
+            <set token="selected_triage_id">$row.Triage ID$</set>
+          </condition>
         </drilldown>
       </table>
     </panel>

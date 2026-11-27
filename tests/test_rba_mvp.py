@@ -22,6 +22,8 @@ import re
 import tarfile
 import tempfile
 import unittest
+import urllib.parse
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from execution.package_app import (
@@ -400,6 +402,178 @@ class TestSplunkAppAndPackage(unittest.TestCase):
                 local_text = local_member.read().decode("utf-8")
                 self.assertIn("[rba_telemetry_base]", local_text)
                 self.assertIn("definition = index=windows OR index=security", local_text)
+
+
+class TestSimpleXmlDrilldownWiring(unittest.TestCase):
+    """Verify SimpleXML drilldown token wiring across all 7 SOC dashboards."""
+
+    VIEWS_DIR: Path = DEFAULT_APP_DIR / "default" / "data" / "ui" / "views"
+
+    def _collect_view_form_tokens(self) -> dict[str, set[str]]:
+        """Map each view name to valid `form.<token>` query parameter keys."""
+        view_tokens: dict[str, set[str]] = {}
+        for xml_path in sorted(self.VIEWS_DIR.glob("*.xml")):
+            root = ET.fromstring(xml_path.read_text(encoding="utf-8"))
+            tokens: set[str] = set()
+            for inp in root.findall(".//fieldset/input"):
+                tok = (inp.get("token") or "").strip()
+                if not tok:
+                    continue
+                tokens.add(tok)
+                if (inp.get("type") or "").strip() == "time":
+                    tokens.add(f"{tok}.earliest")
+                    tokens.add(f"{tok}.latest")
+            view_tokens[xml_path.stem] = tokens
+        return view_tokens
+
+    def test_bubble_chart_drilldown_resolves_entity_not_metric_column(self) -> None:
+        scc_xml = (self.VIEWS_DIR / "soc_command_center.xml").read_text(encoding="utf-8")
+        root = ET.fromstring(scc_xml)
+
+        bubble_panel: ET.Element | None = None
+        for panel in root.findall(".//panel"):
+            title_el = panel.find("title")
+            if title_el is not None and "Signal Fidelity vs. Impact Severity Bubble Chart" in (
+                title_el.text or ""
+            ):
+                bubble_panel = panel
+                break
+
+        self.assertIsNotNone(bubble_panel, "Bubble chart panel missing in soc_command_center.xml")
+        assert bubble_panel is not None
+
+        chart_el = bubble_panel.find("chart")
+        self.assertIsNotNone(chart_el)
+        assert chart_el is not None
+
+        options = {
+            (opt.get("name") or ""): (opt.text or "").strip()
+            for opt in chart_el.findall("option")
+        }
+        self.assertEqual(options.get("charting.chart"), "bubble")
+        self.assertEqual(options.get("charting.drilldown"), "all")
+
+        drilldown = chart_el.find("drilldown")
+        self.assertIsNotNone(drilldown, "Bubble chart missing <drilldown> block")
+        assert drilldown is not None
+
+        eval_el = drilldown.find("eval[@token='clicked_entity']")
+        self.assertIsNotNone(
+            eval_el,
+            "Bubble chart <drilldown> must compute defensive <eval token='clicked_entity'>",
+        )
+        assert eval_el is not None
+        eval_expr = (eval_el.text or "").strip()
+        self.assertIn("'row.risk_object'", eval_expr)
+        self.assertIn("'click.value'", eval_expr)
+        for metric_col in ("Base_Severity", "Net_Impact", "Escalated_Risk_Bubble"):
+            self.assertIn(metric_col, eval_expr)
+
+        link_el = drilldown.find("link")
+        self.assertIsNotNone(link_el, "Bubble chart <drilldown> missing <link>")
+        assert link_el is not None
+        link_href = (link_el.text or "").strip()
+
+        # Regression check: raw $click.name2$ in 4-col bubble charts resolves to "Net_Impact"
+        self.assertNotIn("form.entity_filter=$click.name2", link_href)
+        self.assertNotIn("selected_entity=$click.name2", link_href)
+        self.assertIn("/app/rba_siem/entity_risk_queue?", link_href)
+        self.assertIn("form.entity_filter=$clicked_entity|u$", link_href)
+        self.assertIn("selected_entity=$clicked_entity|u$", link_href)
+        self.assertIn("form.telemetry_mode=$telemetry_mode|u$", link_href)
+        self.assertIn("form.time_range.earliest=$time_range.earliest|u$", link_href)
+        self.assertIn("form.time_range.latest=$time_range.latest|u$", link_href)
+
+    def test_entity_risk_queue_entity_filter_change_handler_syncs_selected_entity(self) -> None:
+        erq_xml = (self.VIEWS_DIR / "entity_risk_queue.xml").read_text(encoding="utf-8")
+        root = ET.fromstring(erq_xml)
+
+        entity_input = root.find(".//fieldset/input[@token='entity_filter']")
+        self.assertIsNotNone(entity_input, "entity_filter input missing in entity_risk_queue.xml")
+        assert entity_input is not None
+        self.assertEqual(entity_input.get("type"), "text")
+
+        change_el = entity_input.find("change")
+        self.assertIsNotNone(
+            change_el,
+            "entity_filter input must define <change> to sync selected_entity on URL/form changes",
+        )
+        assert change_el is not None
+
+        conditions = change_el.findall("condition")
+        self.assertGreaterEqual(len(conditions), 2)
+
+        unset_Conditions = [
+            c for c in conditions if c.find("unset[@token='selected_entity']") is not None
+        ]
+        set_conditions = [
+            c for c in conditions if c.find("set[@token='selected_entity']") is not None
+        ]
+        self.assertGreaterEqual(len(unset_Conditions), 1)
+        self.assertEqual(len(set_conditions), 1)
+        set_el = set_conditions[0].find("set[@token='selected_entity']")
+        assert set_el is not None
+        self.assertEqual((set_el.text or "").strip(), "$value$")
+
+    def test_all_seven_views_cross_dashboard_drilldown_links_and_row_tokens(self) -> None:
+        view_tokens = self._collect_view_form_tokens()
+        self.assertEqual(
+            set(view_tokens.keys()),
+            {
+                "soc_command_center",
+                "entity_risk_queue",
+                "risk_event_timeline",
+                "triage_queue",
+                "mitre_killchain_matrix",
+                "detection_quality",
+                "platform_health",
+            },
+        )
+
+        builtin_views = {"search", "reports"}
+        row_token_re = re.compile(r"(?:\$row\.([^$|]+)(?:\|[a-z]+)?\$|'row\.([^']+)')")
+
+        for xml_path in sorted(self.VIEWS_DIR.glob("*.xml")):
+            root = ET.fromstring(xml_path.read_text(encoding="utf-8"))
+
+            # Verify every <drilldown><link> targets a valid view and valid form.<token> inputs
+            for link_el in root.findall(".//drilldown//link"):
+                href = (link_el.text or "").strip()
+                self.assertTrue(href.startswith("/app/rba_siem/"), f"{xml_path.name}: bad link {href}")
+                parsed = urllib.parse.urlsplit(href)
+                target_view = parsed.path.rsplit("/", 1)[-1]
+                self.assertTrue(
+                    target_view in view_tokens or target_view in builtin_views,
+                    f"{xml_path.name}: unknown drilldown target view '{target_view}'",
+                )
+                qs_pairs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+                if target_view in view_tokens:
+                    allowed_form_keys = view_tokens[target_view]
+                    for key, val in qs_pairs:
+                        self.assertTrue(val.strip() != "", f"{xml_path.name}: empty param {key}")
+                        if key.startswith("form."):
+                            bare_tok = key[len("form.") :]
+                            self.assertIn(
+                                bare_tok,
+                                allowed_form_keys,
+                                f"{xml_path.name}: '{key}' not defined as <input> in {target_view}.xml",
+                            )
+
+            # Verify every table <drilldown> $row.<field>$ / 'row.<field>' exists in query text
+            for table_el in root.findall(".//table"):
+                dd_el = table_el.find("drilldown")
+                q_el = table_el.find("./search/query")
+                if dd_el is None or q_el is None:
+                    continue
+                query_text = q_el.text or ""
+                dd_serialized = ET.tostring(dd_el, encoding="unicode")
+                for m in row_token_re.finditer(dd_serialized):
+                    col_name = (m.group(1) or m.group(2) or "").strip()
+                    self.assertIn(
+                        col_name,
+                        query_text,
+                        f"{xml_path.name}: table drilldown references missing column '{col_name}'",
+                    )
 
 
 class TestZeroBannedTerminology(unittest.TestCase):

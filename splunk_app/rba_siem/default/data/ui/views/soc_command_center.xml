@@ -168,7 +168,7 @@ $telemetry_mode$
         <option name="underLabel">Multi-Tactic Escalated Entities</option>
         <option name="useColors">1</option>
         <drilldown>
-          <link target="_blank">/app/rba_siem/entity_risk_queue?form.telemetry_mode=$telemetry_mode|u$&amp;form.priority_filter=Critical%20-%20Active%20Breach</link>
+          <link target="_blank">/app/rba_siem/entity_risk_queue?form.telemetry_mode=$telemetry_mode|u$&amp;form.priority_filter=Critical%20-%20Active%20Breach&amp;form.time_range.earliest=$time_range.earliest|u$&amp;form.time_range.latest=$time_range.latest|u$</link>
         </drilldown>
       </single>
     </panel>
@@ -268,7 +268,8 @@ $telemetry_mode$
         <option name="charting.legend.placement">right</option>
         <option name="height">340</option>
         <drilldown>
-          <link target="_blank">/app/rba_siem/entity_risk_queue?form.telemetry_mode=$telemetry_mode|u$&amp;form.entity_filter=$click.name2|u$&amp;selected_entity=$click.name2|u$</link>
+          <eval token="clicked_entity">coalesce('row.risk_object', if('click.name'=="risk_object", 'click.value', null()), if(NOT ('click.name2'=="Base_Severity" OR 'click.name2'=="Net_Impact" OR 'click.name2'=="Escalated_Risk_Bubble"), 'click.name2', null()), 'click.value')</eval>
+          <link target="_blank">/app/rba_siem/entity_risk_queue?form.telemetry_mode=$telemetry_mode|u$&amp;form.time_range.earliest=$time_range.earliest|u$&amp;form.time_range.latest=$time_range.latest|u$&amp;form.entity_filter=$clicked_entity|u$&amp;selected_entity=$clicked_entity|u$</link>
         </drilldown>
       </chart>
     </panel>
@@ -338,7 +339,8 @@ $telemetry_mode$
           <colorPalette type="map">{"HIGH-FANOUT PROPAGATION (Scope &gt;= 3.0)":#D62828,"ACTIVE MULTI-HOST EXPANSION (Scope &gt;= 1.5)":#F77F00,"ACTIVE LATERAL VECTOR (Scope = 1.0)":#FFD166,"LOCALIZED / SPORADIC (Scope &lt;= 1.0)":#06D6A0}</colorPalette>
         </format>
         <drilldown>
-          <link target="_blank">/app/rba_siem/search?q=`risk_data_base`%20src_entity%3D%22$row.Source Entity (src_entity)|u$%22</link>
+          <eval token="clicked_src_entity">coalesce('row.Source Entity (src_entity)', 'click.value')</eval>
+          <link target="_blank">/app/rba_siem/search?q=$telemetry_mode|u$%20src_entity%3D%22$clicked_src_entity|u$%22&amp;earliest=$time_range.earliest|u$&amp;latest=$time_range.latest|u$</link>
         </drilldown>
       </table>
     </panel>
