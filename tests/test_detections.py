@@ -132,9 +132,9 @@ class TestYamlSubsetAndDetections(unittest.TestCase):
 
     def test_repository_detections_load_and_match_savedsearches(self) -> None:
         specs = load_all_detections(DEFAULT_DETECTIONS_DIR)
-        for idx in range(1, 13):
+        for idx in range(1, 18):
             self.assertIn(f"RBA-{idx:03d}", specs)
-        for idx in range(1, 5):
+        for idx in range(1, 10):
             self.assertIn(f"RBA-A{idx:02d}", specs)
         drift = check_detections_drift(DEFAULT_DETECTIONS_DIR, DEFAULT_APP_DIR)
         self.assertEqual(drift, [], msg="Repository detection drift:\n  - " + "\n  - ".join(drift))

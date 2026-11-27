@@ -323,9 +323,9 @@ class TestSplunkAppAndPackage(unittest.TestCase):
             rows = list(csv.DictReader(fh))
         self.assertEqual(list(rows[0].keys()), EXPECTED_CSV_HEADERS["detection_severity.csv"])
         rule_ids = {r["rule_id"].strip() for r in rows}
-        for idx in range(1, 13):
+        for idx in range(1, 18):
             self.assertIn(f"RBA-{idx:03d}", rule_ids)
-        for idx in range(1, 5):
+        for idx in range(1, 10):
             self.assertIn(f"RBA-A{idx:02d}", rule_ids)
 
         for row in rows:

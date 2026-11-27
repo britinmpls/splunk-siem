@@ -201,7 +201,7 @@ $telemetry_mode$
          Catalog_Status as "Status"
           ]]></query>
         </search>
-        <option name="count">12</option>
+        <option name="count">30</option>
         <option name="drilldown">none</option>
         <option name="rowNumbers">false</option>
         <option name="wrap">true</option>

@@ -53,7 +53,7 @@
     rule_id="RBA-015" AND match(source_dataset, "(?i)^(T1190|T1212|T1595)"), 1,
     rule_id="RBA-016" AND match(source_dataset, "(?i)^(T1071\.004|T1568|T1048\.003)"), 1,
     rule_id="RBA-017" AND match(source_dataset, "(?i)^(T1071|T1046|T1571|T1021\.001|T1048)"), 1,
-    rule_id IN ("RBA-A01","RBA-A02"), 1,
+    rule_id IN ("RBA-A01","RBA-A02","RBA-A05","RBA-A06","RBA-A07","RBA-A08","RBA-A09"), 1,
     rule_id IN ("RBA-A03","RBA-A04") AND match(source_dataset, "(?i)^T1078"), 1,
     true(), 0
   )
@@ -62,7 +62,7 @@
     rule_id IN ("RBA-002","RBA-003","RBA-004","RBA-005","RBA-007","RBA-008","RBA-012","RBA-015"), 2,
     rule_id IN ("RBA-011","RBA-017"), 3,
     rule_id IN ("RBA-013","RBA-014"), 4,
-    rule_id IN ("RBA-A01","RBA-A02","RBA-A03","RBA-A04"), 1,
+    rule_id IN ("RBA-A01","RBA-A02","RBA-A03","RBA-A04","RBA-A05","RBA-A06","RBA-A07","RBA-A08","RBA-A09"), 1,
     true(), 1
   )
     ]]></query>
@@ -213,7 +213,7 @@
          Out_Cohort_Attributions as "Top Cross-Cohort Hits"
           ]]></query>
         </search>
-        <option name="count">15</option>
+        <option name="count">30</option>
         <option name="drilldown">none</option>
         <option name="rowNumbers">true</option>
         <option name="wrap">true</option>

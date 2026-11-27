@@ -1,0 +1,165 @@
+risk_object,direct_risk,ppr_score,diffused_risk,amplification_ratio,neighbor_count,top_neighbors,ring_role,updated_epoch
+win-host-987,419.20,0.056051,916.04,3.185,5,win-dc-128|reed_schmidt|mswin-server|netscaler|jenkins,Collusion Ring Hub,1795756084
+fc69e276-e9e8-4af9-9002-1e410d77244e,84.09,0.047817,849.85,11.106,41,user30|tommyr|hereiamr|globaladmin|728989f4-eb3d-45c2-8741-2f2af4e485ce,Collusion Ring Hub,1795756084
+75243ab2-44f8-435c-a7a6-b479385df6d4,128.76,0.031314,538.12,5.179,33,user15|user30|liam.johnson|olivia.williams|william.davis,Collusion Ring Hub,1795756084
+eks,0.00,0.021246,386.95,25.797,3,kubernetes-admin|kubernetes_rodckeyp20201006215709609400000001|awsserviceroleforamazoneks,Stepping-Stone Pivot,1795756084
+reed_schmidt,0.00,0.019719,359.14,23.943,1,win-host-987,Coupled Ring Member,1795756084
+ar-win-dc,309.04,0.023012,341.85,2.106,2,win-dc-429|mssqlserver,Coupled Ring Member,1795756084
+win-dc-128,1021.00,0.031435,317.26,1.311,1,win-host-987,Coupled Ring Member,1795756084
+user15,187.16,0.019517,308.67,2.649,14,75243ab2-44f8-435c-a7a6-b479385df6d4|victim|victimuser|tommyr|hereiamr,Collusion Ring Hub,1795756084
+pbareiss,256.03,0.020424,307.97,2.203,7,rodsoto|certificate|mhaag|bpatel|18.159.234.121:30395,Collusion Ring Hub,1795756084
+sysmonlinux-tcontreras-attack-range-643,210.15,0.017687,269.59,2.283,4,ubuntu24|sysmonlinux-ctus-attack-range-6628|sysmonlinux-tcontreras-attack-range-1796|0,Collusion Ring Hub,1795756084
+ubuntu24,66.08,0.013909,236.80,4.584,3,sysmonlinux-tcontreras-attack-range-643|sysmonlinux-tcontreras-attack-range-1796|localuser,Collusion Ring Hub,1795756084
+win-dc-676,304.48,0.016980,233.12,1.766,2,win-host-mhaag-attack-range-622|mswin-server,Coupled Ring Member,1795756084
+patrick_cli,151.02,0.014411,224.70,2.488,5,test_saml|jose_cli|cloudsploit|cloudmapper|okta_ro_role,Collusion Ring Hub,1795756084
+victim,122.26,0.013910,222.78,2.822,10,user15|victimuser|attacker|887c9144-28b8-431b-885b-764fdeefcf62|hidden_due_to_security_reasons,Collusion Ring Hub,1795756084
+user30,203.04,0.013966,203.60,2.003,8,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4|hidden_due_to_security_reasons|xlin|kshelton,Collusion Ring Hub,1795756084
+test_saml,121.71,0.012591,198.88,2.634,4,patrick_cli|jose_cli|cloudsploit|cloudmapper,Collusion Ring Hub,1795756084
+win-dc-429,263.93,0.014536,198.75,1.753,1,ar-win-dc,Coupled Ring Member,1795756084
+kubernetes-admin,331.04,0.015441,198.46,1.599,1,eks,Coupled Ring Member,1795756084
+win-dc-385,1651.29,0.032792,184.40,1.112,0,NONE,Isolated Entity,1795756084
+tommyr,81.91,0.011046,180.70,3.206,9,fc69e276-e9e8-4af9-9002-1e410d77244e|user15|victimuser|hereiamr|attacker,Collusion Ring Hub,1795756084
+victimuser,179.42,0.011748,169.11,1.943,7,user15|victim|tommyr|hereiamr|728989f4-eb3d-45c2-8741-2f2af4e485ce,Collusion Ring Hub,1795756084
+rodsoto,259.04,0.012731,167.11,1.645,4,pbareiss|certificate|mhaag|bpatel,Collusion Ring Hub,1795756084
+win-host-mhaag-attack-range-622,55.48,0.009884,166.15,3.995,1,win-dc-676,Coupled Ring Member,1795756084
+jose_cli,152.42,0.010677,156.35,2.026,4,patrick_cli|test_saml|cloudsploit|cloudmapper,Collusion Ring Hub,1795756084
+mswin-server,86.34,0.009387,149.37,2.730,2,win-host-987|win-dc-676,Coupled Ring Member,1795756084
+daftpunk_cli,0.00,0.008061,146.81,9.787,1,aws-acct-111111111111,Coupled Ring Member,1795756084
+mssqlserver,0.00,0.007965,145.06,9.670,1,ar-win-dc,Coupled Ring Member,1795756084
+cloudsploit,158.60,0.009892,140.51,1.886,4,patrick_cli|test_saml|jose_cli|cloudmapper,Collusion Ring Hub,1795756084
+aws-acct-111111111111,236.79,0.010748,136.55,1.577,1,daftpunk_cli,Coupled Ring Member,1795756084
+localuser,0.00,0.007381,134.43,8.962,2,ubuntu24|win10-21h1,Stepping-Stone Pivot,1795756084
+mhaag,71.26,0.008080,129.35,2.815,4,pbareiss|rodsoto|certificate|bpatel,Collusion Ring Hub,1795756084
+hereiamr,143.67,0.008931,126.73,1.882,6,fc69e276-e9e8-4af9-9002-1e410d77244e|user15|victimuser|tommyr|728989f4-eb3d-45c2-8741-2f2af4e485ce,Collusion Ring Hub,1795756084
+cloudmapper,58.91,0.007478,121.46,3.062,4,patrick_cli|test_saml|jose_cli|cloudsploit,Stepping-Stone Pivot,1795756084
+kubernetes_rodckeyp20201006215709609400000001,230.94,0.009788,120.53,1.522,1,eks,Coupled Ring Member,1795756084
+certificate,134.02,0.008434,120.09,1.896,4,pbareiss|rodsoto|mhaag|bpatel,Collusion Ring Hub,1795756084
+a417c578-c7ee-480d-a225-d48057e74df5,93.62,0.007711,117.02,2.250,1,herman,Coupled Ring Member,1795756084
+herman,101.67,0.007802,116.68,2.148,1,a417c578-c7ee-480d-a225-d48057e74df5,Coupled Ring Member,1795756084
+hidden_due_to_security_reasons,47.09,0.007022,116.12,3.466,8,user30|victim|887c9144-28b8-431b-885b-764fdeefcf62|win-dc-469|bhavin_cli,Stepping-Stone Pivot,1795756084
+netscaler,30.64,0.006702,114.41,4.734,2,win-host-987|jenkins,Stepping-Stone Pivot,1795756084
+887c9144-28b8-431b-885b-764fdeefcf62,58.03,0.007066,114.19,2.968,5,user15|victim|hidden_due_to_security_reasons|win-dc-469|bhavin_cli,Stepping-Stone Pivot,1795756084
+bpatel,129.40,0.007720,108.24,1.836,4,pbareiss|rodsoto|certificate|mhaag,Collusion Ring Hub,1795756084
+sysmonlinux-tcontreras-attack-range-1796,136.42,0.007656,105.33,1.772,2,sysmonlinux-tcontreras-attack-range-643|ubuntu24,Coupled Ring Member,1795756084
+jenkins,52.94,0.006331,102.07,2.928,2,win-host-987|netscaler,Stepping-Stone Pivot,1795756084
+attacker,240.55,0.008848,101.01,1.420,5,victim|tommyr|svc-deploy-admin|win-dc-root-42062-811|platform-eng,Collusion Ring Hub,1795756084
+win-dc-469,91.77,0.006322,92.20,2.005,4,victim|887c9144-28b8-431b-885b-764fdeefcf62|hidden_due_to_security_reasons|bhavin_cli,Collusion Ring Hub,1795756084
+332399e8-7e86-40ce-aa2a-21b0d0cda485,0.00,0.004955,90.24,6.016,1,baduser,Coupled Ring Member,1795756084
+baduser,145.54,0.006606,83.93,1.577,1,332399e8-7e86-40ce-aa2a-21b0d0cda485,Coupled Ring Member,1795756084
+sysmonlinux-ctus-attack-range-6628,305.76,0.008649,81.09,1.265,1,sysmonlinux-tcontreras-attack-range-643,Coupled Ring Member,1795756084
+globaladmin,284.61,0.008299,80.00,1.281,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Coupled Ring Member,1795756084
+eks-nodegroup,0.00,0.004185,76.22,5.082,1,awsserviceroleforamazoneksnodegroup,Coupled Ring Member,1795756084
+18.159.234.121:30395,0.00,0.004111,74.87,4.991,1,pbareiss,Coupled Ring Member,1795756084
+awsserviceroleforamazoneksnodegroup,122.94,0.005580,70.90,1.577,1,eks-nodegroup,Coupled Ring Member,1795756084
+win-dc-tcontreras-attack-range-492,631.44,0.012539,70.51,1.112,0,NONE,Isolated Entity,1795756084
+svc-deploy-admin,75.40,0.004897,70.34,1.933,4,tommyr|attacker|platform-eng|8f3b2a91-6e4d-4b7a-9c1e-2d5f8a3b6c47,Collusion Ring Hub,1795756084
+bhavin_cli,94.93,0.005129,69.69,1.734,4,victim|887c9144-28b8-431b-885b-764fdeefcf62|hidden_due_to_security_reasons|win-dc-469,Collusion Ring Hub,1795756084
+728989f4-eb3d-45c2-8741-2f2af4e485ce,16.77,0.003944,67.63,5.033,6,fc69e276-e9e8-4af9-9002-1e410d77244e|user15|victimuser|tommyr|hereiamr,Stepping-Stone Pivot,1795756084
+user,0.00,0.003577,65.14,4.343,3,slabs-dc|ec2amaz-fmqtr36|win10-base,Stepping-Stone Pivot,1795756084
+xlin,16.77,0.003733,63.80,4.804,4,user30|hidden_due_to_security_reasons|kshelton|gowthamaraj_cli,Stepping-Stone Pivot,1795756084
+18.192.200.190:23008,0.00,0.003411,62.12,4.142,1,pbareiss,Coupled Ring Member,1795756084
+win-dc-638,554.45,0.011010,61.92,1.112,0,NONE,Isolated Entity,1795756084
+acme,16.77,0.003594,61.26,4.653,5,user15|victimuser|tommyr|hereiamr|728989f4-eb3d-45c2-8741-2f2af4e485ce,Stepping-Stone Pivot,1795756084
+platform-eng,40.76,0.003902,60.87,2.493,4,tommyr|attacker|svc-deploy-admin|8f3b2a91-6e4d-4b7a-9c1e-2d5f8a3b6c47,Stepping-Stone Pivot,1795756084
+win-dc-root-42062-811,60.62,0.004112,59.73,1.985,2,victim|attacker,Coupled Ring Member,1795756084
+win-dc-281,530.98,0.010544,59.29,1.112,0,NONE,Isolated Entity,1795756084
+trustedadvisor,0.00,0.003142,57.22,3.815,1,awsservicerolefortrustedadvisor,Coupled Ring Member,1795756084
+win-host-96,27.39,0.003450,55.98,3.044,1,win-dc-932,Coupled Ring Member,1795756084
+win-dc-932,64.81,0.003874,54.36,1.839,1,win-host-96,Coupled Ring Member,1795756084
+awsservicerolefortrustedadvisor,92.29,0.004189,53.22,1.577,1,trustedadvisor,Coupled Ring Member,1795756084
+snap,0.00,0.002713,49.40,3.293,1,dc01,Coupled Ring Member,1795756084
+kshelton,16.77,0.002923,49.04,3.924,4,user30|hidden_due_to_security_reasons|xlin|gowthamaraj_cli,Stepping-Stone Pivot,1795756084
+mauricio,64.60,0.003538,48.28,1.747,3,user15|victim|victimuser,Collusion Ring Hub,1795756084
+18.192.200.190:10009,0.00,0.002588,47.13,3.142,1,pbareiss,Coupled Ring Member,1795756084
+dc01,79.68,0.003617,45.95,1.577,1,snap,Coupled Ring Member,1795756084
+autoscaling,0.00,0.002503,45.58,3.039,1,awsserviceroleforautoscaling,Coupled Ring Member,1795756084
+0,0.00,0.002382,43.39,2.892,1,sysmonlinux-tcontreras-attack-range-643,Coupled Ring Member,1795756084
+awsserviceroleforautoscaling,73.52,0.003337,42.40,1.577,1,autoscaling,Coupled Ring Member,1795756084
+okta_ro_role,96.30,0.003649,42.39,1.440,1,patrick_cli,Coupled Ring Member,1795756084
+win-dc-444,367.17,0.007291,41.00,1.112,0,NONE,Isolated Entity,1795756084
+awsserviceroleforamazoneks,62.13,0.003100,40.92,1.659,1,eks,Coupled Ring Member,1795756084
+gowthamaraj_cli,16.77,0.002364,38.86,3.317,4,user30|hidden_due_to_security_reasons|xlin|kshelton,Stepping-Stone Pivot,1795756084
+win-dc-185,345.54,0.006862,38.59,1.112,0,NONE,Isolated Entity,1795756084
+strt_admin,134.00,0.003907,37.66,1.281,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Coupled Ring Member,1795756084
+win10-21h1,35.88,0.002250,32.01,1.892,1,localuser,Coupled Ring Member,1795756084
+dummyr,72.43,0.002685,30.79,1.425,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Coupled Ring Member,1795756084
+liam.johnson,75.95,0.002693,30.06,1.396,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Coupled Ring Member,1795756084
+olivia.williams,75.95,0.002693,30.06,1.396,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Coupled Ring Member,1795756084
+william.davis,75.95,0.002693,30.06,1.396,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Coupled Ring Member,1795756084
+azureuser,0.00,0.001642,29.91,1.994,1,ws06,Coupled Ring Member,1795756084
+strt_admin_splunkresearch.com#ext#,106.19,0.003096,29.85,1.281,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Coupled Ring Member,1795756084
+ws06,48.24,0.002190,27.82,1.577,1,azureuser,Coupled Ring Member,1795756084
+soc101win11,239.88,0.004764,26.79,1.112,0,NONE,Isolated Entity,1795756084
+win-dc-tcontreras-attack-range-682,239.56,0.004757,26.75,1.112,0,NONE,Isolated Entity,1795756084
+abigail.clark,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+alexander.rodriguez,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+amelia.harris,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+ava.brown,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+benjamin.thomas,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+christopher.collins,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+donald.reed,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+elijah.white,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+elizabeth.walker,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+emma.smith,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+evelyn.martinez,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+harper.thompson,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+isabella.moore,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+james.wilson,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+logan.robinson,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+lucas.martin,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+mason.garcia,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+mia.anderson,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+noah.jones,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+oliver.taylor,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+paul.morgan,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+robert.turner,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+sebastian.lee,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+sophia.miller,38.95,0.001958,25.92,1.666,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+charlotte.jackson,33.55,0.001851,25.32,1.755,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+emily.lewis,33.55,0.001851,25.32,1.755,2,fc69e276-e9e8-4af9-9002-1e410d77244e|75243ab2-44f8-435c-a7a6-b479385df6d4,Stepping-Stone Pivot,1795756084
+198.51.100.140:23252,0.00,0.001388,25.27,1.685,1,example,Coupled Ring Member,1795756084
+example,40.76,0.001850,23.51,1.577,1,198.51.100.140:23252,Coupled Ring Member,1795756084
+win-dc-ctus-attack-range-506,208.48,0.004140,23.28,1.112,0,NONE,Isolated Entity,1795756084
+slabs-dc,60.62,0.002098,23.06,1.380,1,user,Coupled Ring Member,1795756084
+serviceprincipal_e80590c4-87c0-491b-829b-11d2e23ea384,16.77,0.001487,22.88,2.364,2,user15|victim,Stepping-Stone Pivot,1795756084
+win-dc-362,201.04,0.003992,22.45,1.112,0,NONE,Isolated Entity,1795756084
+8f3b2a91-6e4d-4b7a-9c1e-2d5f8a3b6c47,0.00,0.001084,19.75,1.316,2,svc-deploy-admin|platform-eng,Coupled Ring Member,1795756084
+ec2amaz-fmqtr36,26.51,0.001421,19.25,1.726,1,user,Coupled Ring Member,1795756084
+win10-base,17.94,0.001250,18.29,2.019,1,user,Coupled Ring Member,1795756084
+win-dc-655,156.69,0.003112,17.50,1.112,0,NONE,Isolated Entity,1795756084
+okta_adm_role,153.58,0.003050,17.15,1.112,0,NONE,Isolated Entity,1795756084
+0ca20a0d-3b66-49ed-a69e-babf85484982,0.00,0.000904,16.47,1.098,1,user30,Coupled Ring Member,1795756084
+serviceprincipal_fc8c8125-bc0c-499d-8344-e53c6e3caa81,138.25,0.002745,15.44,1.112,0,NONE,Isolated Entity,1795756084
+32c6bdec-b3a3-4cec-a0ca-1df92bb99b5b,135.39,0.002689,15.12,1.112,0,NONE,Isolated Entity,1795756084
+testeruser,134.02,0.002661,14.97,1.112,0,NONE,Isolated Entity,1795756084
+joseph.phillips,33.55,0.001228,13.97,1.416,1,75243ab2-44f8-435c-a7a6-b479385df6d4,Isolated Entity,1795756084
+sysmonlinux-tcontreras-attack-range-1898,122.70,0.002437,13.70,1.112,0,NONE,Isolated Entity,1795756084
+win-dc-tcontreras-attack-range-478,121.23,0.002407,13.54,1.112,0,NONE,Isolated Entity,1795756084
+40b61050-e814-4ae5-8ffe-66b6f0c53998,16.77,0.000956,13.22,1.788,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Isolated Entity,1795756084
+olivia.jenkins,16.77,0.000956,13.22,1.788,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Isolated Entity,1795756084
+olivia.toro,16.77,0.000956,13.22,1.788,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Isolated Entity,1795756084
+oops,16.77,0.000956,13.22,1.788,1,fc69e276-e9e8-4af9-9002-1e410d77244e,Isolated Entity,1795756084
+mary.evans,26.59,0.001089,13.19,1.496,1,75243ab2-44f8-435c-a7a6-b479385df6d4,Isolated Entity,1795756084
+win-dc-690,106.13,0.002108,11.85,1.112,0,NONE,Isolated Entity,1795756084
+120.1.121.43:61275,0.00,0.000648,11.80,0.787,1,user15,Isolated Entity,1795756084
+sysmonlinux-mhaag-attack-range-8786,99.69,0.001980,11.13,1.112,0,NONE,Isolated Entity,1795756084
+win-dc-mhaag-attack-range-139,96.32,0.001913,10.76,1.112,0,NONE,Isolated Entity,1795756084
+95d19bda-09de-4d93-b7ae-acecd1e68186,0.00,0.000570,10.39,0.693,1,user30,Isolated Entity,1795756084
+225e05a1-5914-4688-a404-7030e60f3143,76.25,0.001514,8.51,1.112,0,NONE,Isolated Entity,1795756084
+serviceprincipal_ffa25d34-fbae-42ec-aa48-bc7e4ff8bf66,76.25,0.001514,8.51,1.112,0,NONE,Isolated Entity,1795756084
+config,0.00,0.000457,8.31,0.554,1,config-role-us-west-2,Isolated Entity,1795756084
+desktop-39dird1,74.16,0.001473,8.28,1.112,0,NONE,Isolated Entity,1795756084
+config-role-us-west-2,13.41,0.000609,7.73,1.410,1,config,Isolated Entity,1795756084
+eviladmin,67.00,0.001331,7.48,1.112,0,NONE,Isolated Entity,1795756084
+120.1.121.43:13692,0.00,0.000409,7.44,0.496,1,user15,Isolated Entity,1795756084
+120.1.121.43:17096,0.00,0.000409,7.44,0.496,1,user15,Isolated Entity,1795756084
+120.1.121.43:26056,0.00,0.000409,7.44,0.496,1,user15,Isolated Entity,1795756084
+serviceprincipal_41e1e67a-5967-4361-98ac-db4b5f73dee4,63.38,0.001259,7.08,1.112,0,NONE,Isolated Entity,1795756084
+ar-win-dc2,60.62,0.001204,6.77,1.112,0,NONE,Isolated Entity,1795756084
+win-dc-mhaag-attack-range-622,60.62,0.001204,6.77,1.112,0,NONE,Isolated Entity,1795756084
+badguy,60.13,0.001194,6.71,1.112,0,NONE,Isolated Entity,1795756084
+ar-win-dc-2,58.33,0.001158,6.51,1.112,0,NONE,Isolated Entity,1795756084
+rod,57.40,0.001140,6.41,1.112,0,NONE,Isolated Entity,1795756084
+ar-win-1,55.48,0.001102,6.20,1.112,0,NONE,Isolated Entity,1795756084
+win-host-root-17044-47,55.11,0.001094,6.15,1.112,0,NONE,Isolated Entity,1795756084
+*,0.00,0.000000,0.00,1.000,0,NONE,Fallback,1795756084

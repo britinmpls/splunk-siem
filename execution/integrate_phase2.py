@@ -26,6 +26,7 @@ from execution.deploy_and_backfill import (
 )
 from execution.package_app import DEFAULT_APP_DIR, DEFAULT_OUTPUT_SPL, build_spl_package
 from execution.utils.env_loader import load_splunk_env, mask_sensitive_text
+from execution.utils.graph_ppr import sync_ppr_with_splunk
 from execution.utils.splunk_client import SplunkClient
 
 BEHAVIORAL_RULES: tuple[tuple[str, str], ...] = (
@@ -33,11 +34,16 @@ BEHAVIORAL_RULES: tuple[tuple[str, str], ...] = (
     ("RBA-A02", "baseline_score_rba_a02"),
     ("RBA-A03", "baseline_score_rba_a03"),
     ("RBA-A04", "baseline_score_rba_a04"),
+    ("RBA-A05", "baseline_score_rba_a05"),
+    ("RBA-A06", "baseline_score_rba_a06"),
+    ("RBA-A07", "baseline_score_rba_a07"),
+    ("RBA-A08", "baseline_score_rba_a08"),
+    ("RBA-A09", "baseline_score_rba_a09"),
 )
 
 
 def backfill_behavioral_rules(client: SplunkClient) -> dict[str, int]:
-    """Backfill RBA-A01..RBA-A04 over historical telemetry idempotently."""
+    """Backfill RBA-A01..RBA-A09 over historical telemetry idempotently."""
     existing_rows = client.run_oneshot_search(
         'search index=risk rule_id="RBA-A*" | stats count as c by rule_id',
         earliest="0",
@@ -52,8 +58,11 @@ def backfill_behavioral_rules(client: SplunkClient) -> dict[str, int]:
         if existing.get(rule_id, 0) > 0:
             counts[rule_id] = existing[rule_id]
             continue
+        base_macro = (
+            "high_confidence_risk_base" if rule_id == "RBA-A07" else "rba_telemetry_base"
+        )
         spl = (
-            f"search `rba_telemetry_base` | `{macro_name}` "
+            f"search `{base_macro}` | `{macro_name}` "
             f'| fields - _raw | collect index=risk marker="source_app=rba_siem,rule={rule_id}"'
         )
         client.run_search_job(
@@ -160,10 +169,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_wait_sec=300.0,
             max_results=50,
         )
-        print(f"[4/9 baselines] Built statistical baselines ({b_job['run_duration']:.2f}s)")
+        ppr_summary = sync_ppr_with_splunk(client, app="rba_siem")
+        print(
+            f"[4/9 baselines] Built statistical baselines ({b_job['run_duration']:.2f}s) | "
+            f"PPR nodes={ppr_summary['nodes_evaluated']} rings={ppr_summary['active_ring_nodes']}"
+        )
 
         beh_counts = backfill_behavioral_rules(client)
-        print(f"[5/9 behavioral] Backfilled RBA-A01..A04 into index=risk: {beh_counts}")
+        print(f"[5/9 behavioral] Backfilled RBA-A01..A09 into index=risk: {beh_counts}")
 
         p_job = client.run_search_job(
             '| savedsearch "RBA - Pipeline Health"',

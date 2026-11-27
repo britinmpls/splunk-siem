@@ -24,7 +24,7 @@ A dataset-agnostic, zero-dependency **Risk-Based Alerting (RBA) SIEM** built for
 
 Traditional SIEM rule sets generate severe alert fatigue by paging analysts on isolated low-context signature hits while missing slow, multi-stage intrusions. `rba_siem` decouples **detection** from **alerting**:
 
-- Individual **TTP rules (`RBA-001`–`RBA-017`)** and **behavioral anomaly detectors (`RBA-A01`–`RBA-A04`)** never page the SOC directly; they write enriched, entity-normalized risk observations into `index=risk`.
+- Individual **TTP rules (`RBA-001`–`RBA-017`)** and **behavioral & cross-domain statistical detectors (`RBA-A01`–`RBA-A09`)** never page the SOC directly; they write enriched, entity-normalized risk observations into `index=risk`.
 - Scheduled **Notable Correlation Searches** aggregate `index=risk` across MITRE ATT&CK tactics and kill-chain phases, elevating an entity (`risk_object`) only when cumulative, temporally decayed, multi-tactic evidence crosses high-confidence thresholds.
 - **Zero external Splunk Add-ons or Python packages required**: runs on vanilla Splunk Enterprise (including Splunk Free License on Docker) and Python 3.10+ standard library.
 
@@ -40,7 +40,7 @@ flowchart LR
     Sources --> Base["rba_telemetry_base (Configurable Source Index)"]
     Base --> Norm["normalize_telemetry & resolve_entity (CIM + Raw)"]
     Norm --> TTP["17 TTP Detections (RBA-001 .. RBA-017)"]
-    Norm --> BaseModels["Median/MAD Baselines & 4 Anomaly Rules (RBA-A01 .. RBA-A04)"]
+    Norm --> BaseModels["Statistical, Markov, CUSUM, PPR, Hawkes & Benford Rules (RBA-A01 .. RBA-A09)"]
     TTP --> RiskIdx[("index=risk Scored Observations")]
     BaseModels --> RiskIdx
     RiskIdx --> Notables["4 Scheduled Notable Correlation Searches"]
@@ -83,8 +83,8 @@ $$
 \Phi(N_{\text{tactics}}) = 1.0 + 0.35 \cdot (N_{\text{tactics}} - 1)
 $$
 
-5. **Non-Parametric Behavioral Baselines (`RBA-A01`–`RBA-A04`)**
-   Uses Median / Median Absolute Deviation ($Z_{\text{robust}} = 0.6745 (x - \text{med}) / \text{MAD}$), Empirical Bayes peer-group shrinkage ($\alpha = n / (n + 6)$), EWMA drift smoothing ($\lambda = 0.20$), and per-entity daily rate caps.
+5. **Non-Parametric & Cross-Disciplinary Statistical Detections (`RBA-A01`–`RBA-A09`)**
+   Combines Median/MAD robust z-scores ($Z_{\text{robust}} = 0.6745 (x - \text{med}) / \text{MAD}$), Empirical Bayes shrinkage ($\alpha = n / (n + 6)$), first-order Markov transition surprisal, stateful Page CUSUM smurfing drift, Personalized PageRank multi-hop graph diffusion, Hawkes self-exciting cadence profiling, and Newcomb-Benford / Jensen-Shannon divergence.
 
 ---
 
@@ -112,14 +112,19 @@ $$
 | `RBA-016` | DNS | `T1071.004` / `T1568` | DNS Tunneling Encoded Subdomain and DGA C2 Activity | Command and Control | Active Foothold | Indicator | 30 | 24h |
 | `RBA-017` | Firewall / Network | `T1071` / `T1046` | Firewall C2 Port Egress and Unauthorized External Protocol Exposure | Command and Control | Lateral Propagation | Indicator | 28 | 24h |
 
-### 3.2 Behavioral Anomaly Detections (`RBA-A01` – `RBA-A04`)
+### 3.2 Behavioral & Cross-Disciplinary Anomaly Detections (`RBA-A01` – `RBA-A09`)
 
-| Rule ID | MITRE ID | Detection Title | Statistical Method & Rate Cap |
+| Rule ID | MITRE ID | Detection Title | Cross-Domain Statistical Method & Rate Cap |
 | :--- | :--- | :--- | :--- |
 | `RBA-A01` | `T1499` | Entity Event Volume Anomaly | Peer-group + entity Median/MAD robust z-score ($Z_{\text{robust}} \ge 3.5$, $\le 2$/day cap) |
 | `RBA-A02` | `T1204.002` | Rare Process Execution on Host | First-seen / rare binary vs. 30-day host repertoire (`baseline_proc_seen.csv`, $\le 3$/day cap) |
 | `RBA-A03` | `T1078` | Rare Network Source for User | Unseen source host/IP vs. user baseline (`known_sources`, $\le 2$/day cap) |
 | `RBA-A04` | `T1078.004` | Off-Hours User Activity Anomaly | Dirichlet-smoothed time-of-day profile excluding 24x7 service accounts ($\le 2$/day cap) |
+| `RBA-A05` | `T1059` | Markov Chain Process and API Transition Surprisal | Payment-fraud / NLP Dirichlet first-order Markov transition surprisal ($S \ge 3.35\text{ nats}$, $\le 2$/day cap) |
+| `RBA-A06` | `T1110.003` | CUSUM Sub-Threshold Slow Drift and Smurfing Anomaly | AML smurfing / SPC stateful Page tabular CUSUM ($C_t \ge 4.5$ over $\ge 2$ drift buckets, $\le 1$/day cap) |
+| `RBA-A07` | `T1090` | Personalized PageRank Multi-Hop Stepping-Stone Diffusion | Mule-ring graph Personalized PageRank ($\alpha = 0.75$) stepping-stone amplification ($\ge 1.25\times$, $\le 1$/day cap) |
+| `RBA-A08` | `T1071.001` | Hawkes Self-Exciting Cascade and Beaconing Cadence Anomaly | Seismology Hawkes branching ($\hat{\eta} \ge 0.72$) & radar inter-arrival $\text{CV} \le 0.35$ ($\le 2$/day cap) |
+| `RBA-A09` | `T1048` | Benford Leading-Digit and Jensen-Shannon Divergence Anomaly | Forensic accounting Newcomb-Benford $\text{MAD} \ge 0.085$ & $D_{\text{JS}} \ge 0.22\text{ nats}$ ($\le 1$/day cap) |
 
 ### 3.3 Scheduled Notable Correlation Searches (`*/15 * * * *`)
 
@@ -286,10 +291,10 @@ Connect AI assistants safely using [`docs/mcp_config_example.json`](docs/mcp_con
 Splunk_siem/
 ├── docker-compose.yml                      # Local Splunk Enterprise stack
 ├── .env.example                            # Connection & SPLUNK_SOURCE_INDEX template
-├── detections/                             # 21 Detection-as-Code YAML manifests (RBA-001..017, RBA-A01..A04)
+├── detections/                             # 26 Detection-as-Code YAML manifests (RBA-001..017, RBA-A01..A09)
 ├── docs/
 │   ├── RBA_ARCHITECTURE.md                 # Signal Fidelity, Multi-Tactic Escalation & Decay math spec
-│   ├── BASELINE_ANOMALY_SPEC.md            # Median/MAD, Empirical Bayes & EWMA anomaly spec
+│   ├── BASELINE_ANOMALY_SPEC.md            # Median/MAD, Markov, CUSUM, PPR, Hawkes & Benford spec
 │   ├── ONBOARDING_AND_DETECTION_GUIDE.md   # Log source onboarding, rule authoring & SOC runbook
 │   ├── AGENTIC_TRIAGE.md                   # Deterministic triage engine, index=triage schema & MCP spec
 │   ├── mcp_config_example.json             # Sample MCP client configuration
@@ -297,7 +302,7 @@ Splunk_siem/
 │   └── DETECTION_QUALITY_REPORT.md         # Per-rule Precision, Recall & F1 replay report
 ├── splunk_app/rba_siem/                    # Self-contained Splunk App (packaged to dist/rba_siem.spl)
 │   ├── default/                            # app, indexes, transforms, props, macros, savedsearches & 7 XML views
-│   ├── lookups/                            # 12 static & dynamic CSV lookup tables
+│   ├── lookups/                            # 15 static & dynamic CSV lookup tables
 │   └── metadata/default.meta               # System export permissions
 ├── execution/                              # Typed Python 3.10+ stdlib CLI & orchestration SDK
 │   ├── package_app.py                      # Static validator & deterministic .spl builder
@@ -310,7 +315,7 @@ Splunk_siem/
 │   ├── triage_cli.py                       # Analyst triage & approval CLI
 │   ├── mcp_server.py                       # JSON-RPC 2.0 MCP stdio server
 │   ├── triage/                             # engine.py & store.py
-│   └── utils/                              # quota_guard.py, env_loader.py, splunk_client.py
+│   └── utils/                              # quota_guard.py, env_loader.py, splunk_client.py, graph_ppr.py
 └── tests/                                  # 75 offline unit, schema, security & terminology tests
 ```
 

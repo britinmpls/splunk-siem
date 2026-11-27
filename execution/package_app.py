@@ -128,6 +128,36 @@ EXPECTED_CSV_HEADERS: dict[str, list[str]] = {
         "first_seen_epoch",
         "last_seen_epoch",
     ],
+    "baseline_markov_transitions.csv": [
+        "transition_key",
+        "peer_group",
+        "prev_state",
+        "next_state",
+        "transition_count",
+        "prev_total",
+        "transition_prob",
+        "updated_epoch",
+    ],
+    "baseline_cusum_state.csv": [
+        "risk_object",
+        "peer_group",
+        "cusum_pos",
+        "cusum_buckets",
+        "peak_cusum",
+        "last_bucket_hr",
+        "updated_epoch",
+    ],
+    "baseline_graph_ppr.csv": [
+        "risk_object",
+        "direct_risk",
+        "ppr_score",
+        "diffused_risk",
+        "amplification_ratio",
+        "neighbor_count",
+        "top_neighbors",
+        "ring_role",
+        "updated_epoch",
+    ],
 }
 
 STATIC_NONEMPTY_CSVS: frozenset[str] = frozenset(

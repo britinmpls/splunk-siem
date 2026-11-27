@@ -12,8 +12,10 @@ Covers:
 from __future__ import annotations
 
 import csv
+import math
 import re
 import statistics
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -21,6 +23,12 @@ from execution.package_app import (
     DEFAULT_APP_DIR,
     parse_splunk_conf,
     validate_app_directory,
+)
+from execution.utils.graph_ppr import (
+    build_interaction_graph,
+    compute_personalized_pagerank,
+    is_valid_graph_entity,
+    write_ppr_lookup_csv,
 )
 
 
@@ -69,15 +77,28 @@ class TestBaselineAnomalyMathAndConfigs(unittest.TestCase):
     def test_baseline_lookup_csvs_and_severity_rows(self) -> None:
         lookups_dir = DEFAULT_APP_DIR / "lookups"
 
-        # 1. detection_severity.csv contains RBA-A01..RBA-A04 + DEFAULT
+        # 1. detection_severity.csv contains RBA-A01..RBA-A09 + DEFAULT
         with (lookups_dir / "detection_severity.csv").open("r", encoding="utf-8", newline="") as fh:
             pv_rows = list(csv.DictReader(fh))
         by_rule = {r["rule_id"]: r for r in pv_rows}
-        for code in ("RBA-A01", "RBA-A02", "RBA-A03", "RBA-A04"):
+        for code in (
+            "RBA-A01",
+            "RBA-A02",
+            "RBA-A03",
+            "RBA-A04",
+            "RBA-A05",
+            "RBA-A06",
+            "RBA-A07",
+            "RBA-A08",
+            "RBA-A09",
+        ):
             self.assertIn(code, by_rule)
             self.assertEqual(by_rule[code]["mitre_tactic"], "Behavioral Anomaly")
-            self.assertEqual(by_rule[code]["kill_chain_phase"], "Reconnaissance")
-            self.assertEqual(by_rule[code]["signal_type"], "Indicator")
+            self.assertIn(
+                by_rule[code]["kill_chain_phase"],
+                {"Reconnaissance", "Active Foothold", "Lateral Propagation"},
+            )
+            self.assertIn(by_rule[code]["signal_type"], {"Indicator", "High-Impact"})
             self.assertGreater(float(by_rule[code]["base_severity"]), 0.0)
         self.assertIn("DEFAULT", by_rule)
 
@@ -151,6 +172,9 @@ class TestBaselineAnomalyMathAndConfigs(unittest.TestCase):
             "baseline_entity_stats_lookup",
             "baseline_peer_stats_lookup",
             "baseline_proc_seen_lookup",
+            "baseline_markov_transitions_lookup",
+            "baseline_cusum_state_lookup",
+            "baseline_graph_ppr_lookup",
         ):
             self.assertIn(lkp, transforms)
 
@@ -158,6 +182,7 @@ class TestBaselineAnomalyMathAndConfigs(unittest.TestCase):
             (DEFAULT_APP_DIR / "default" / "macros.conf").read_text(encoding="utf-8"),
             "macros.conf",
         )
+        self.assertIn('eval rule_id="$target_rule_id$"', macros["calculate_rba_score(1)"]["definition"])
         expected_macros = (
             "baseline_incremental_base",
             "baseline_filter_valid_entity",
@@ -167,6 +192,11 @@ class TestBaselineAnomalyMathAndConfigs(unittest.TestCase):
             "baseline_score_rba_a02",
             "baseline_score_rba_a03",
             "baseline_score_rba_a04",
+            "baseline_score_rba_a05",
+            "baseline_score_rba_a06",
+            "baseline_score_rba_a07",
+            "baseline_score_rba_a08",
+            "baseline_score_rba_a09",
         )
         unary_minus_re = re.compile(r"(?:=|\(|,)\s*-[a-zA-Z_]")
         for m_name in expected_macros:
@@ -192,6 +222,11 @@ class TestBaselineAnomalyMathAndConfigs(unittest.TestCase):
             "RBA - RBA-A02 Rare Process Execution on Host",
             "RBA - RBA-A03 Rare Network Source for User",
             "RBA - RBA-A04 Off-Hours User Activity Anomaly",
+            "RBA - RBA-A05 Markov Chain Process and API Transition Surprisal",
+            "RBA - RBA-A06 CUSUM Sub-Threshold Slow Drift and Smurfing Anomaly",
+            "RBA - RBA-A07 Personalized PageRank Multi-Hop Stepping-Stone Diffusion",
+            "RBA - RBA-A08 Hawkes Self-Exciting Cascade and Beaconing Cadence Anomaly",
+            "RBA - RBA-A09 Benford Leading-Digit and Jensen-Shannon Divergence Anomaly",
         ):
             self.assertIn(stanza, saved)
             self.assertEqual(saved[stanza].get("enableSched"), "1")
@@ -202,6 +237,95 @@ class TestBaselineAnomalyMathAndConfigs(unittest.TestCase):
         spec_doc = Path(__file__).resolve().parents[1] / "docs" / "BASELINE_ANOMALY_SPEC.md"
         self.assertTrue(spec_doc.is_file())
         self.assertIn("0.6745", spec_doc.read_text(encoding="utf-8"))
+
+    def test_markov_cusum_hawkes_and_benford_js_math(self) -> None:
+        # 1. Markov transition surprisal (RBA-A05)
+        p_common = (90.0 + 0.5) / (100.0 + 0.5 * 10.0)
+        p_rare = (1.0 + 0.5) / (100.0 + 0.5 * 10.0)
+        self.assertLess(math.log(1.0 / p_common), 0.25)
+        self.assertGreater(math.log(1.0 / p_rare), 3.35)
+
+        # 2. Page CUSUM single-burst cap vs sustained smurfing drift (RBA-A06)
+        def run_cusum(z_series: list[float], k: float = 0.50, z_cap: float = 4.0) -> float:
+            c = 0.0
+            for z in z_series:
+                step = min(z_cap, z)
+                c += max(0.0, step - k)
+            return round(c, 2)
+
+        # One huge isolated spike is capped at 4.0 - 0.5 = 3.5 (< 4.5 threshold)
+        self.assertLess(run_cusum([12.0]), 4.5)
+        # Four moderate +2.0 sigma smurfing intervals accumulate 4 * 1.5 = 6.0 (>= 4.5)
+        self.assertGreaterEqual(run_cusum([2.0, 2.0, 2.0, 2.0]), 4.5)
+
+        # 3. Hawkes excitation & beacon CV (RBA-A08)
+        beacon_iats = [60.0, 61.0, 59.5, 60.2, 59.8, 60.5, 60.1]
+        cv_beacon = statistics.stdev(beacon_iats) / statistics.mean(beacon_iats)
+        self.assertLessEqual(cv_beacon, 0.35)
+        cascade_iats = [0.2, 0.4, 0.3, 0.5, 0.2, 0.1, 0.4, 0.3, 0.2, 0.5]
+        eta = statistics.mean(math.exp(-0.25 * dt) for dt in cascade_iats)
+        self.assertGreaterEqual(eta, 0.72)
+
+        # 4. Newcomb-Benford MAD & Jensen-Shannon divergence (RBA-A09)
+        benford = [math.log10(1.0 + 1.0 / d) for d in range(1, 10)]
+        self.assertAlmostEqual(sum(benford), 1.0, places=6)
+        # Natural Benford sample -> MAD = 0, JS = 0
+        self.assertAlmostEqual(sum(abs(b - b) for b in benford) / 9.0, 0.0, places=6)
+        # Fixed-chunk exfiltration concentrated on leading digit 8 -> high MAD & JS
+        skewed = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.90, 0.05]
+        mad_skew = sum(abs(p - b) for p, b in zip(skewed, benford)) / 9.0
+        m_vec = [(p + b) / 2.0 for p, b in zip(skewed, benford)]
+        kl_pm = sum(p * math.log(p / m) for p, m in zip(skewed, m_vec) if p > 0)
+        kl_bm = sum(b * math.log(b / m) for b, m in zip(benford, m_vec))
+        js_skew = 0.5 * (kl_pm + kl_bm)
+        self.assertGreaterEqual(mad_skew, 0.085)
+        self.assertGreaterEqual(js_skew, 0.22)
+
+    def test_personalized_pagerank_convergence_and_stepping_stone_detection(self) -> None:
+        # Shared credentials and loopback IPs are excluded from graph nodes
+        self.assertFalse(is_valid_graph_entity("root"))
+        self.assertFalse(is_valid_graph_entity("administrator"))
+        self.assertFalse(is_valid_graph_entity("127.0.0.1"))
+        self.assertFalse(is_valid_graph_entity("T1059.003"))
+        self.assertTrue(is_valid_graph_entity("win-pivot-01"))
+
+        # Multi-hop chain: attacker_user -> win-pivot-01 (low direct risk) -> win-dc-01 (high direct risk)
+        edges = [
+            ("attacker_user", "win-pivot-01", 3.0),
+            ("win-pivot-01", "win-dc-01", 4.0),
+            ("win-pivot-01", "srv-db-02", 3.5),
+            ("root", "win-dc-01", 50.0),  # Must be ignored (shared credential)
+        ]
+        adj = build_interaction_graph(edges)
+        self.assertNotIn("root", adj)
+
+        seeds = {
+            "attacker_user": 85.0,
+            "win-pivot-01": 12.0,  # Quiet stepping-stone host!
+            "win-dc-01": 140.0,
+            "srv-db-02": 95.0,
+            "isolated-wkstn": 10.0,  # Dangling node test
+        }
+        results = compute_personalized_pagerank(adj, seeds, alpha=0.75)
+        by_node = {r.risk_object: r for r in results}
+
+        # Probability mass is conserved to 1.0 even with dangling node 'isolated-wkstn'
+        total_ppr = sum(r.ppr_score for r in results)
+        self.assertAlmostEqual(total_ppr, 1.0, places=4)
+
+        pivot = by_node["win-pivot-01"]
+        self.assertEqual(pivot.neighbor_count, 3)
+        self.assertGreaterEqual(pivot.diffused_risk, 22.0)
+        self.assertGreaterEqual(pivot.amplification_ratio, 2.0)
+        self.assertEqual(pivot.ring_role, "Stepping-Stone Pivot")
+        self.assertEqual(by_node["isolated-wkstn"].ring_role, "Isolated Entity")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_csv = Path(tmp) / "baseline_graph_ppr.csv"
+            write_ppr_lookup_csv(results, out_csv, updated_epoch=1700000000)
+            with out_csv.open("r", encoding="utf-8", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual(rows[-1]["risk_object"], "*")
 
 
 if __name__ == "__main__":

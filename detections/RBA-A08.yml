@@ -1,0 +1,28 @@
+name: "RBA - RBA-A08 Hawkes Self-Exciting Cascade and Beaconing Cadence Anomaly"
+id: RBA-A08
+version: 1
+status: production
+type: Anomaly
+description: "Point-process inter-arrival cadence analysis detecting low-jitter automated C2 beaconing and self-exciting Hawkes execution cascades"
+mitre_attack_technique:
+  - T1071.001
+  - T1059
+data_source:
+  - "Zeek / Suricata Network Flows"
+  - "Sysmon EventID 1 / 22"
+  - "AWS CloudTrail"
+  - "Linux Auditd"
+search: "`baseline_incremental_base` | `baseline_score_rba_a08` | fields - _raw | collect index=risk marker=\"source_app=rba_siem,rule=RBA-A08\""
+risk_score:
+  mitre_tactic: "Behavioral Anomaly"
+  kill_chain_phase: "Active Foothold"
+  signal_type: Indicator
+  base_severity: 26
+  impact_weight: 0.5
+  decay_halflife_hrs: 24
+ground_truth_cohorts:
+  - "*"
+tests:
+  - name: "Low-CV periodic C2 beaconing or high-branching Hawkes cascade"
+    attack_data_cohort: attack_range
+    expected_fire: true

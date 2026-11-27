@@ -1,0 +1,14 @@
+transition_key,peer_group,prev_state,next_state,transition_count,prev_total,transition_prob,updated_epoch
+*|services.exe->svchost.exe,*,services.exe,svchost.exe,450,500,0.9000,1700000000
+*|svchost.exe->wmiprvse.exe,*,svchost.exe,wmiprvse.exe,120,600,0.2000,1700000000
+*|svchost.exe->taskhostw.exe,*,svchost.exe,taskhostw.exe,110,600,0.1833,1700000000
+*|svchost.exe->conhost.exe,*,svchost.exe,conhost.exe,95,600,0.1583,1700000000
+*|svchost.exe->dllhost.exe,*,svchost.exe,dllhost.exe,85,600,0.1417,1700000000
+*|explorer.exe->chrome.exe,*,explorer.exe,chrome.exe,80,250,0.3200,1700000000
+*|explorer.exe->msedge.exe,*,explorer.exe,msedge.exe,70,250,0.2800,1700000000
+*|wininit.exe->services.exe,*,wininit.exe,services.exe,60,120,0.5000,1700000000
+*|wininit.exe->lsass.exe,*,wininit.exe,lsass.exe,60,120,0.5000,1700000000
+*|systemd->sshd,*,systemd,sshd,90,200,0.4500,1700000000
+*|sshd->bash,*,sshd,bash,85,120,0.7083,1700000000
+*|cron->sh,*,cron,sh,75,100,0.7500,1700000000
+*,*,*,*,1,100,0.0100,1700000000

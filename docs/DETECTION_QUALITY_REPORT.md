@@ -1,9 +1,9 @@
 # RBA SIEM — Detection Quality & Replay Evaluation Report
 
-- **Generated**: `2026-11-26T05:25:28Z`
-- **Total Rules Evaluated**: `21` (`17` TTP rules with labeled ground-truth datasets)
+- **Generated**: `2026-11-27T05:24:06Z`
+- **Total Rules Evaluated**: `26` (`17` TTP rules with labeled ground-truth datasets)
 - **Telemetry Datasets (`host`)**: `292` (`291` MITRE `Txxxx` technique datasets + composite hosts)
-- **Datasets Producing Risk Signals**: `101` (`34.59%` of all datasets)
+- **Datasets Producing Risk Signals**: `148` (`50.68%` of all datasets)
 
 ## Aggregate TTP Benchmark Summary
 
@@ -36,10 +36,15 @@
 | `RBA-015` | TTP | `T1190, T1595.002, T1212` | `T1190, T1212, T1595*` | `82` | `17` | `2/4` | `0.2073` | `0.5000` | `0.2931` |
 | `RBA-016` | TTP | `T1071.004, T1568.002, T1048.003` | `T1071.004, T1568*` | `20` | `5` | `1/1` | `0.2500` | `1.0000` | `0.4000` |
 | `RBA-017` | TTP | `T1071, T1046, T1571, T1021.001, T1048` | `T1071*, T1021.001, T1048, T1046` | `28` | `22` | `3/7` | `0.7857` | `0.4286` | `0.5546` |
-| `RBA-A01` | Anomaly | `T1499` | `*` | `0` | `0` | `0/292` | `0.0000` | `0.0000` | `0.0000` |
-| `RBA-A02` | Anomaly | `T1204.002` | `*` | `0` | `0` | `0/292` | `0.0000` | `0.0000` | `0.0000` |
-| `RBA-A03` | Anomaly | `T1078` | `T1078*` | `0` | `0` | `0/5` | `0.0000` | `0.0000` | `0.0000` |
-| `RBA-A04` | Anomaly | `T1078.004` | `T1078*` | `0` | `0` | `0/5` | `0.0000` | `0.0000` | `0.0000` |
+| `RBA-A01` | Anomaly | `T1499` | `*` | `27` | `27` | `15/292` | `1.0000` | `0.0514` | `0.0978` |
+| `RBA-A02` | Anomaly | `T1204.002` | `*` | `50` | `50` | `22/292` | `1.0000` | `0.0753` | `0.1401` |
+| `RBA-A03` | Anomaly | `T1078` | `T1078*` | `57` | `2` | `2/5` | `0.0351` | `0.4000` | `0.0645` |
+| `RBA-A04` | Anomaly | `T1078.004` | `T1078*` | `22` | `2` | `1/5` | `0.0909` | `0.2000` | `0.1250` |
+| `RBA-A05` | Anomaly | `T1059, T1204` | `*` | `116` | `116` | `71/292` | `1.0000` | `0.2432` | `0.3912` |
+| `RBA-A06` | Anomaly | `T1110.003, T1078` | `*` | `10` | `10` | `8/292` | `1.0000` | `0.0274` | `0.0533` |
+| `RBA-A07` | Anomaly | `T1090, T1021` | `*` | `73` | `73` | `26/292` | `1.0000` | `0.0890` | `0.1635` |
+| `RBA-A08` | Anomaly | `T1071.001, T1059` | `*` | `49` | `49` | `25/292` | `1.0000` | `0.0856` | `0.1577` |
+| `RBA-A09` | Anomaly | `T1048, T1071` | `*` | `22` | `22` | `9/292` | `1.0000` | `0.0308` | `0.0598` |
 
 ## Top Cross-Dataset Attribution (Tuning Candidates)
 

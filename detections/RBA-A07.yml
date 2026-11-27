@@ -1,0 +1,28 @@
+name: "RBA - RBA-A07 Personalized PageRank Multi-Hop Stepping-Stone Diffusion"
+id: RBA-A07
+version: 1
+status: production
+type: Anomaly
+description: "Graph Personalized PageRank risk diffusion exposing multi-hop stepping-stone pivots and shared-infrastructure collusion rings"
+mitre_attack_technique:
+  - T1090
+  - T1021
+data_source:
+  - "RBA Risk Graph"
+  - "Windows Security"
+  - "AWS CloudTrail"
+  - "Firewall Flows"
+search: "`high_confidence_risk_base` | `baseline_score_rba_a07` | fields - _raw | collect index=risk marker=\"source_app=rba_siem,rule=RBA-A07\""
+risk_score:
+  mitre_tactic: "Behavioral Anomaly"
+  kill_chain_phase: "Lateral Propagation"
+  signal_type: High-Impact
+  base_severity: 30
+  impact_weight: 0.6
+  decay_halflife_hrs: 36
+ground_truth_cohorts:
+  - "*"
+tests:
+  - name: "Personalized PageRank stepping-stone pivot amplification"
+    attack_data_cohort: attack_range
+    expected_fire: true
