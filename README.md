@@ -2,6 +2,8 @@
 
 A dataset-agnostic, zero-dependency **Risk-Based Alerting (RBA) SIEM** built for **Splunk Enterprise on Docker**. It replaces noisy single-signature alerting with quantitative signal fidelity scoring, MITRE ATT&CK multi-tactic escalation, non-parametric behavioral anomaly baselines, Detection-as-Code replay benchmarking, human-in-the-loop agentic triage (CLI + MCP server), and 7 dark-mode SOC dashboards.
 
+This application is free for non-commercial use under the PolyForm Noncommercial License 1.0.0 <https://polyformproject.org/licenses/noncommercial/1.0.0>
+
 ---
 
 ## Table of Contents
