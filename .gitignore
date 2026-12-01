@@ -11,6 +11,9 @@ venv/
 .pytest_cache/
 .mypy_cache/
 
+# Agent internal memory & scratch state
+.agent/
+
 # Splunk build artifacts & local volume data
 dist/
 *.spl

@@ -758,6 +758,8 @@ class TestPackaging(unittest.TestCase):
         server = cfg["mcpServers"]["rba-triage"]
         self.assertEqual(server["args"], ["-m", "execution.mcp_server"])
         self.assertEqual(server["env"]["RBA_MCP_ALLOW_DECISIONS"], "false")
+        self.assertEqual(server["cwd"], "/path/to/splunk-siem")
+        self.assertNotIn("Users", server["cwd"])
 
     def test_no_secrets_or_todos_in_new_modules(self) -> None:
         for rel in (
